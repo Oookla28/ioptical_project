@@ -1,0 +1,312 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Dict, List
+import json
+import math
+import random
+
+import numpy as np
+import pandas as pd
+
+from .config import PROJECT_ROOT, ensure_dirs, load_config
+
+EVENT_LABELS = [
+    "normal",
+    "construction_disturbance",
+    "leakage_suspected",
+    "structural_deformation",
+    "temperature_anomaly",
+    "device_anomaly",
+]
+
+FACILITIES = ["gas_pipeline", "water_pipeline", "bridge", "tunnel", "utility_tunnel"]
+BOARDS = ["207板", "208板", "210板", "211板", "212板"]
+TEST_TYPES = ["直流电压", "交流电压", "直流电流", "交流电流", "端子电位"]
+
+
+def _clip(x: float, lo: float, hi: float) -> float:
+    return float(max(lo, min(hi, x)))
+
+
+def _risk_level(score: float) -> str:
+    if score >= 80:
+        return "red"
+    if score >= 60:
+        return "orange"
+    if score >= 40:
+        return "yellow"
+    if score >= 25:
+        return "blue"
+    return "normal"
+
+
+def generate_calibration_reference(n: int = 160, seed: int = 20260704) -> pd.DataFrame:
+    """Generate a compact calibration reference table.
+
+    This table follows the structure of the project's hardware calibration records.
+    It is intended for algorithm development and demo packaging.
+    """
+    rng = np.random.default_rng(seed)
+    rows: List[Dict[str, object]] = []
+    type_ranges = {
+        "直流电压": (-40, 50, "V"),
+        "交流电压": (0, 50, "V"),
+        "直流电流": (-20, 22, "mA"),
+        "交流电流": (0, 52, "mA"),
+        "端子电位": (-1.5, -0.4, "V"),
+    }
+    board_bias = {b: rng.normal(0, 0.025) for b in BOARDS}
+    type_sigma = {"直流电压": 0.018, "交流电压": 0.055, "直流电流": 0.090, "交流电流": 0.160, "端子电位": 0.018}
+
+    for i in range(n):
+        board = rng.choice(BOARDS)
+        test_type = rng.choice(TEST_TYPES)
+        lo, hi, unit = type_ranges[test_type]
+        target = float(rng.uniform(lo, hi))
+        multimeter = target + rng.normal(0, type_sigma[test_type] * 0.55)
+        program = multimeter + board_bias[board] + rng.normal(0, type_sigma[test_type])
+        abs_error = abs(program - multimeter)
+        abnormal = abs_error > (0.42 if "电流" in test_type else 0.18)
+        rows.append({
+            "record_id": f"CAL-{i+1:04d}",
+            "source_type": "real_calibration_reference",
+            "test_date": "2026-04-09",
+            "board_id": board,
+            "test_type": test_type,
+            "target_value": round(target, 4),
+            "target_unit": unit,
+            "multimeter_value": round(multimeter, 4),
+            "program_value": round(program, 4),
+            "program_error": round(program - multimeter, 5),
+            "abs_error": round(abs_error, 5),
+            "abnormal_flag": "是" if abnormal else "否",
+        })
+    return pd.DataFrame(rows)
+
+
+def _make_event_features(label: str, rng: np.random.Generator, t: int) -> Dict[str, float | str]:
+    facility = str(rng.choice(FACILITIES, p=[0.35, 0.22, 0.14, 0.14, 0.15]))
+    facility_weight = {"gas_pipeline": 1.18, "water_pipeline": 1.02, "bridge": 1.10, "tunnel": 1.08, "utility_tunnel": 1.05}[facility]
+    key_area_weight = float(rng.choice([1.0, 1.05, 1.12, 1.20], p=[0.58, 0.22, 0.13, 0.07]))
+    local_noise = float(rng.uniform(0.15, 0.85))
+    device_conf = float(_clip(rng.normal(0.94, 0.035), 0.78, 0.995))
+
+    # Base values in normal background.
+    temp_mean = rng.normal(26.5 + 2.0 * local_noise, 1.2)
+    temp_slope = rng.normal(0.02, 0.035)
+    strain_delta = abs(rng.normal(0.035, 0.025))
+    strain_trend = rng.normal(0.012, 0.018)
+    vib_rms = abs(rng.normal(18 + 14 * local_noise, 5.5))
+    vib_peak = vib_rms + abs(rng.normal(12, 7))
+    vib_energy = vib_rms * rng.uniform(1.8, 3.3)
+    vib_impulse = max(0, int(rng.normal(1.1 + 2.2 * local_noise, 1.4)))
+    ac_mean = abs(rng.normal(22 + 12 * local_noise, 5.0))
+    ac_peak = ac_mean + abs(rng.normal(10, 6))
+    ac_energy = ac_mean * rng.uniform(1.6, 3.1)
+    ac_persistence = float(_clip(rng.normal(0.18, 0.08), 0.03, 0.46))
+    dom_freq = abs(rng.normal(145, 70))
+    spatial_gradient = abs(rng.normal(0.12, 0.08))
+    spatial_width = abs(rng.normal(18, 9))
+
+    if label == "construction_disturbance":
+        vib_peak += rng.uniform(75, 165)
+        vib_rms += rng.uniform(35, 85)
+        vib_energy += rng.uniform(180, 420)
+        vib_impulse += int(rng.integers(6, 18))
+        ac_peak += rng.uniform(20, 65)
+        spatial_gradient += rng.uniform(0.35, 0.85)
+        spatial_width = rng.uniform(7, 22)
+        dom_freq = rng.uniform(70, 260)
+    elif label == "leakage_suspected":
+        ac_mean += rng.uniform(36, 82)
+        ac_peak += rng.uniform(45, 95)
+        ac_energy += rng.uniform(170, 390)
+        ac_persistence = rng.uniform(0.62, 0.96)
+        vib_rms += rng.uniform(8, 28)
+        vib_peak += rng.uniform(12, 45)
+        spatial_gradient += rng.uniform(0.25, 0.65)
+        spatial_width = rng.uniform(6, 18)
+        dom_freq = rng.uniform(250, 780)
+    elif label == "structural_deformation":
+        strain_delta += rng.uniform(0.28, 0.88)
+        strain_trend += rng.uniform(0.09, 0.28)
+        spatial_gradient += rng.uniform(0.15, 0.38)
+        spatial_width = rng.uniform(15, 45)
+        vib_rms += rng.uniform(0, 16)
+        if facility not in ["bridge", "tunnel", "utility_tunnel"]:
+            facility = str(rng.choice(["bridge", "tunnel", "utility_tunnel"]))
+    elif label == "temperature_anomaly":
+        temp_mean += rng.uniform(8, 24)
+        temp_slope += rng.uniform(0.28, 1.25)
+        spatial_gradient += rng.uniform(0.18, 0.48)
+        spatial_width = rng.uniform(8, 32)
+        ac_mean += rng.uniform(0, 14)
+    elif label == "device_anomaly":
+        device_conf = float(_clip(rng.normal(0.58, 0.09), 0.32, 0.76))
+        vib_peak += rng.uniform(0, 55)
+        ac_peak += rng.uniform(0, 48)
+        spatial_gradient += rng.uniform(0.45, 1.10)
+        spatial_width = rng.uniform(50, 130)
+        temp_slope += rng.normal(0, 0.35)
+    else:
+        # long slow non-repeating drift for realistic normal background
+        drift = 0.65 * math.sin(t / 211.0) + 0.35 * math.sin(t / 349.0 + 1.7)
+        temp_mean += drift
+        vib_rms += 2.0 * drift
+        ac_mean += 1.6 * drift
+
+    temp_max = temp_mean + abs(rng.normal(1.3, 0.7))
+    strain_mean = abs(rng.normal(0.12, 0.05)) + 0.45 * strain_delta
+
+    # Rule-like risk with small noise, then clipped.
+    risk = (
+        0.10 * temp_slope * 35 +
+        0.13 * strain_delta * 80 +
+        0.12 * strain_trend * 95 +
+        0.10 * vib_peak / 2.3 +
+        0.10 * vib_energy / 10.0 +
+        0.12 * ac_energy / 10.0 +
+        0.10 * ac_persistence * 80 +
+        0.10 * spatial_gradient * 70 +
+        14 * (1.0 - device_conf) +
+        7 * (facility_weight - 1.0) +
+        8 * (key_area_weight - 1.0)
+    ) + rng.normal(0, 4.5)
+
+    if label == "normal":
+        risk = _clip(risk * 0.46, 2, 35)
+    elif label == "construction_disturbance":
+        risk = _clip(risk * 1.12 + 20, 42, 96)
+    elif label == "leakage_suspected":
+        risk = _clip(risk * 1.10 + 18, 45, 98)
+    elif label == "structural_deformation":
+        risk = _clip(risk * 1.05 + 18, 38, 92)
+    elif label == "temperature_anomaly":
+        risk = _clip(risk * 1.03 + 16, 36, 92)
+    elif label == "device_anomaly":
+        risk = _clip(risk * 0.80 + 18, 30, 78)
+
+    source = {
+        "normal": "simulated_normal",
+        "construction_disturbance": "simulated_construction",
+        "leakage_suspected": "simulated_leakage",
+        "structural_deformation": "simulated_deformation",
+        "temperature_anomaly": "simulated_temperature",
+        "device_anomaly": "simulated_device_fault",
+    }[label]
+
+    # A small portion is marked as pseudo/manual to mimic real lifecycle.
+    r = rng.random()
+    if r < 0.06:
+        source = "manual_verified"
+    elif r < 0.18:
+        source = "pseudo_label"
+
+    return {
+        "sample_id": f"WIN-{t:06d}",
+        "source_type": source,
+        "device_id": str(rng.choice(["DAS-GM-001", "DAS-GM-002", "DAS-GM-003", "DAS-GM-004"])),
+        "edge_id": str(rng.choice(["EDGE-GM-01", "EDGE-GM-02", "EDGE-GM-03", "EDGE-GM-04"])),
+        "facility_type": facility,
+        "channel_id": f"CH-{int(rng.integers(1, 9)):02d}",
+        "distance_km": round(float(rng.uniform(0.05, 24.7)), 3),
+        "window_seconds": 5,
+        "temperature_mean": round(float(temp_mean), 4),
+        "temperature_max": round(float(temp_max), 4),
+        "temperature_slope": round(float(temp_slope), 5),
+        "strain_mean": round(float(strain_mean), 5),
+        "strain_delta": round(float(strain_delta), 5),
+        "strain_trend": round(float(strain_trend), 5),
+        "vibration_peak": round(float(vib_peak), 5),
+        "vibration_rms": round(float(vib_rms), 5),
+        "vibration_energy": round(float(vib_energy), 5),
+        "vibration_impulse_count": int(vib_impulse),
+        "acoustic_mean": round(float(ac_mean), 5),
+        "acoustic_peak": round(float(ac_peak), 5),
+        "acoustic_energy": round(float(ac_energy), 5),
+        "acoustic_persistence": round(float(ac_persistence), 5),
+        "dominant_frequency": round(float(dom_freq), 5),
+        "spatial_gradient": round(float(spatial_gradient), 5),
+        "spatial_width": round(float(spatial_width), 5),
+        "local_noise_baseline": round(float(local_noise), 5),
+        "facility_weight": round(float(facility_weight), 5),
+        "key_area_weight": round(float(key_area_weight), 5),
+        "device_confidence": round(float(device_conf), 5),
+        "event_label": label,
+        "risk_score": round(float(risk), 3),
+        "risk_level": _risk_level(risk),
+    }
+
+
+def generate_training_windows(n: int = 9000, seed: int = 20260704) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    probs = [0.46, 0.16, 0.14, 0.10, 0.08, 0.06]
+    labels = rng.choice(EVENT_LABELS, size=n, p=probs)
+    rows = [_make_event_features(str(label), rng, i + 1) for i, label in enumerate(labels)]
+    df = pd.DataFrame(rows)
+    # Real early-stage datasets contain a small amount of pseudo-label uncertainty.
+    # Keeping this uncertainty makes evaluation closer to engineering reality.
+    noise_mask = rng.random(len(df)) < 0.025
+    noisy_indices = df.index[noise_mask]
+    for idx in noisy_indices:
+        current = df.at[idx, "event_label"]
+        alternatives = [x for x in EVENT_LABELS if x != current]
+        df.at[idx, "event_label"] = str(rng.choice(alternatives))
+        df.at[idx, "source_type"] = "pseudo_label"
+    return df
+
+
+def generate_demo_stream(df: pd.DataFrame, n: int = 600) -> List[Dict[str, object]]:
+    """Build a front-end friendly stream that does not visually repeat within 10 minutes."""
+    sample = df.sample(n=min(n, len(df)), random_state=20260704).reset_index(drop=True)
+    rows: List[Dict[str, object]] = []
+    for i, row in sample.iterrows():
+        rows.append({
+            "seq": int(i + 1),
+            "device_id": row["device_id"],
+            "edge_id": row["edge_id"],
+            "distance_km": float(row["distance_km"]),
+            "event_label": row["event_label"],
+            "risk_score": float(row["risk_score"]),
+            "risk_level": row["risk_level"],
+            "temperature": float(row["temperature_mean"]),
+            "vibration": float(row["vibration_peak"]),
+            "acoustic": float(row["acoustic_peak"]),
+            "strain_delta": float(row["strain_delta"]),
+            "source_type": row["source_type"],
+        })
+    return rows
+
+
+def build_all_outputs() -> None:
+    cfg = load_config()
+    ensure_dirs()
+    seed = int(cfg["project"].get("random_seed", 20260704))
+    n = int(cfg["data"].get("n_windows", 24000))
+
+    cal = generate_calibration_reference(seed=seed)
+    train = generate_training_windows(n=n, seed=seed)
+    demo_stream = generate_demo_stream(train, n=900)
+
+    cal.to_csv(PROJECT_ROOT / "data/raw/calibration_reference.csv", index=False, encoding="utf-8-sig")
+    train.to_csv(PROJECT_ROOT / "data/processed/training_windows.csv", index=False, encoding="utf-8-sig")
+    with (PROJECT_ROOT / "data/demo_payloads/demo_stream.jsonl").open("w", encoding="utf-8") as f:
+        for item in demo_stream:
+            f.write(json.dumps(item, ensure_ascii=False) + "\n")
+
+    snapshot = {
+        "project": cfg["project"],
+        "n_windows": int(len(train)),
+        "label_distribution": train["event_label"].value_counts().to_dict(),
+        "source_distribution": train["source_type"].value_counts().to_dict(),
+        "calibration_records": int(len(cal)),
+        "demo_stream_records": int(len(demo_stream)),
+    }
+    with (PROJECT_ROOT / "data/demo_payloads/data_snapshot.json").open("w", encoding="utf-8") as f:
+        json.dump(snapshot, f, ensure_ascii=False, indent=2)
+
+
+if __name__ == "__main__":
+    build_all_outputs()

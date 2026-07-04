@@ -1,0 +1,120 @@
+from __future__ import annotations
+
+from typing import Dict, Iterable, List
+
+import numpy as np
+import pandas as pd
+
+NUMERIC_FEATURES: List[str] = [
+    "distance_km",
+    "window_seconds",
+    "temperature_mean",
+    "temperature_max",
+    "temperature_slope",
+    "strain_mean",
+    "strain_delta",
+    "strain_trend",
+    "vibration_peak",
+    "vibration_rms",
+    "vibration_energy",
+    "vibration_impulse_count",
+    "acoustic_mean",
+    "acoustic_peak",
+    "acoustic_energy",
+    "acoustic_persistence",
+    "dominant_frequency",
+    "spatial_gradient",
+    "spatial_width",
+    "local_noise_baseline",
+    "facility_weight",
+    "key_area_weight",
+    "device_confidence",
+]
+
+CATEGORICAL_FEATURES: List[str] = ["device_id", "edge_id", "facility_type", "channel_id", "source_type"]
+TARGET_CLASS = "event_label"
+TARGET_RISK = "risk_score"
+
+
+def validate_feature_frame(df: pd.DataFrame) -> pd.DataFrame:
+    missing = [c for c in NUMERIC_FEATURES + CATEGORICAL_FEATURES if c not in df.columns]
+    if missing:
+        raise ValueError(f"Missing feature columns: {missing}")
+    out = df.copy()
+    for col in NUMERIC_FEATURES:
+        out[col] = pd.to_numeric(out[col], errors="coerce")
+    for col in CATEGORICAL_FEATURES:
+        out[col] = out[col].astype(str).fillna("unknown")
+    if out[NUMERIC_FEATURES].isna().any().any():
+        out[NUMERIC_FEATURES] = out[NUMERIC_FEATURES].fillna(out[NUMERIC_FEATURES].median(numeric_only=True))
+        out[NUMERIC_FEATURES] = out[NUMERIC_FEATURES].fillna(0)
+    return out
+
+
+def input_columns() -> List[str]:
+    return NUMERIC_FEATURES + CATEGORICAL_FEATURES
+
+
+def make_single_sample(payload: Dict[str, object]) -> pd.DataFrame:
+    row = {col: payload.get(col) for col in input_columns()}
+    defaults = {
+        "distance_km": 1.0,
+        "window_seconds": 5,
+        "temperature_mean": 26.0,
+        "temperature_max": 27.0,
+        "temperature_slope": 0.02,
+        "strain_mean": 0.12,
+        "strain_delta": 0.04,
+        "strain_trend": 0.01,
+        "vibration_peak": 35.0,
+        "vibration_rms": 20.0,
+        "vibration_energy": 60.0,
+        "vibration_impulse_count": 1,
+        "acoustic_mean": 25.0,
+        "acoustic_peak": 42.0,
+        "acoustic_energy": 70.0,
+        "acoustic_persistence": 0.18,
+        "dominant_frequency": 150.0,
+        "spatial_gradient": 0.12,
+        "spatial_width": 18.0,
+        "local_noise_baseline": 0.35,
+        "facility_weight": 1.05,
+        "key_area_weight": 1.0,
+        "device_confidence": 0.94,
+        "device_id": "DAS-GM-001",
+        "edge_id": "EDGE-GM-01",
+        "facility_type": "gas_pipeline",
+        "channel_id": "CH-01",
+        "source_type": "manual_verified",
+    }
+    for key, val in defaults.items():
+        if row.get(key) is None:
+            row[key] = val
+    return validate_feature_frame(pd.DataFrame([row]))
+
+
+def alert_level(score: float) -> str:
+    if score >= 80:
+        return "red"
+    if score >= 60:
+        return "orange"
+    if score >= 40:
+        return "yellow"
+    if score >= 25:
+        return "blue"
+    return "normal"
+
+
+def chinese_label(label: str) -> str:
+    return {
+        "normal": "正常状态",
+        "construction_disturbance": "第三方施工扰动",
+        "leakage_suspected": "管道泄漏疑似",
+        "structural_deformation": "结构微形变",
+        "temperature_anomaly": "温度异常",
+        "device_anomaly": "设备异常",
+    }.get(label, label)
+
+
+def chinese_level(level: str) -> str:
+    return {"normal": "正常", "blue": "蓝色", "yellow": "黄色", "orange": "橙色", "red": "红色"}.get(level, level)

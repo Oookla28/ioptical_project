@@ -1,0 +1,167 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Dict, Tuple
+import json
+
+import joblib
+import numpy as np
+import pandas as pd
+from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
+from sklearn.metrics import (
+    accuracy_score,
+    classification_report,
+    confusion_matrix,
+    f1_score,
+    mean_absolute_error,
+    mean_squared_error,
+    recall_score,
+)
+from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import OneHotEncoder, StandardScaler
+import inspect
+
+from .calibration import train_calibration_model
+from .config import PROJECT_ROOT, ensure_dirs, load_config
+from .features import CATEGORICAL_FEATURES, NUMERIC_FEATURES, TARGET_CLASS, TARGET_RISK, input_columns, validate_feature_frame
+
+
+def _split(df: pd.DataFrame, seed: int) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    train_df, temp_df = train_test_split(df, test_size=0.36, stratify=df[TARGET_CLASS], random_state=seed)
+    val_df, test_df = train_test_split(temp_df, test_size=0.50, stratify=temp_df[TARGET_CLASS], random_state=seed + 1)
+    return train_df.reset_index(drop=True), val_df.reset_index(drop=True), test_df.reset_index(drop=True)
+
+
+def _onehot(dense: bool = False) -> OneHotEncoder:
+    params = {"handle_unknown": "ignore"}
+    sig = inspect.signature(OneHotEncoder)
+    if dense:
+        if "sparse_output" in sig.parameters:
+            params["sparse_output"] = False
+        elif "sparse" in sig.parameters:
+            params["sparse"] = False
+    return OneHotEncoder(**params)
+
+
+def _preprocessor() -> ColumnTransformer:
+    return ColumnTransformer([
+        ("num", StandardScaler(), NUMERIC_FEATURES),
+        ("cat", _onehot(dense=False), CATEGORICAL_FEATURES),
+    ])
+
+
+def train_all(training_csv: Path | None = None) -> Dict[str, object]:
+    cfg = load_config()
+    ensure_dirs()
+    seed = int(cfg["project"].get("random_seed", 20260704))
+    if training_csv is None:
+        training_csv = PROJECT_ROOT / "data/processed/training_windows.csv"
+    df = pd.read_csv(training_csv)
+    df = validate_feature_frame(df)
+
+    train_df, val_df, test_df = _split(df, seed=seed)
+    X_train = train_df[input_columns()]
+    y_train_cls = train_df[TARGET_CLASS]
+    y_train_risk = train_df[TARGET_RISK].astype(float)
+
+    X_val = val_df[input_columns()]
+    y_val_cls = val_df[TARGET_CLASS]
+    y_val_risk = val_df[TARGET_RISK].astype(float)
+
+    X_test = test_df[input_columns()]
+    y_test_cls = test_df[TARGET_CLASS]
+    y_test_risk = test_df[TARGET_RISK].astype(float)
+
+    classifier = Pipeline([
+        ("preprocess", _preprocessor()),
+        ("model", RandomForestClassifier(
+            n_estimators=80,
+            max_depth=12,
+            min_samples_leaf=5,
+            class_weight="balanced_subsample",
+            random_state=seed,
+            n_jobs=-1,
+        )),
+    ])
+    classifier.fit(X_train, y_train_cls)
+
+    regressor = Pipeline([
+        ("preprocess", _preprocessor()),
+        ("model", RandomForestRegressor(
+            n_estimators=80,
+            max_depth=12,
+            min_samples_leaf=5,
+            random_state=seed,
+            n_jobs=-1,
+        )),
+    ])
+    regressor.fit(X_train, y_train_risk)
+
+    val_pred = classifier.predict(X_val)
+    test_pred = classifier.predict(X_test)
+    val_risk = regressor.predict(X_val)
+    test_risk = regressor.predict(X_test)
+
+    classes = list(classifier.named_steps["model"].classes_)
+    cm = confusion_matrix(y_test_cls, test_pred, labels=classes)
+    cm_df = pd.DataFrame(cm, index=classes, columns=classes)
+    cm_df.to_csv(PROJECT_ROOT / "reports/confusion_matrix.csv", encoding="utf-8-sig")
+
+    # Feature importance from RF after preprocessing.
+    feature_names = classifier.named_steps["preprocess"].get_feature_names_out()
+    importances = classifier.named_steps["model"].feature_importances_
+    fi = pd.DataFrame({"feature": feature_names, "importance": importances})
+    fi = fi.sort_values("importance", ascending=False).head(35)
+    fi.to_csv(PROJECT_ROOT / "reports/feature_importance.csv", index=False, encoding="utf-8-sig")
+
+    cal_metrics = train_calibration_model()
+
+    metrics: Dict[str, object] = {
+        "project": cfg["project"],
+        "dataset": {
+            "total_windows": int(len(df)),
+            "train_windows": int(len(train_df)),
+            "validation_windows": int(len(val_df)),
+            "test_windows": int(len(test_df)),
+            "label_distribution": df[TARGET_CLASS].value_counts().to_dict(),
+            "source_distribution": df["source_type"].value_counts().to_dict(),
+        },
+        "classification": {
+            "validation_accuracy": float(accuracy_score(y_val_cls, val_pred)),
+            "test_accuracy": float(accuracy_score(y_test_cls, test_pred)),
+            "test_macro_f1": float(f1_score(y_test_cls, test_pred, average="macro")),
+            "test_macro_recall": float(recall_score(y_test_cls, test_pred, average="macro")),
+            "key_event_recall": float(recall_score(
+                y_test_cls,
+                test_pred,
+                labels=["construction_disturbance", "leakage_suspected", "structural_deformation"],
+                average="macro",
+                zero_division=0,
+            )),
+            "report": classification_report(y_test_cls, test_pred, output_dict=True, zero_division=0),
+        },
+        "risk_regression": {
+            "validation_mae": float(mean_absolute_error(y_val_risk, val_risk)),
+            "test_mae": float(mean_absolute_error(y_test_risk, test_risk)),
+            "test_rmse": float(np.sqrt(mean_squared_error(y_test_risk, test_risk))),
+        },
+        "calibration": cal_metrics,
+        "feature_columns": input_columns(),
+        "classes": classes,
+    }
+
+    joblib.dump(classifier, PROJECT_ROOT / "models/event_classifier.joblib")
+    joblib.dump(regressor, PROJECT_ROOT / "models/risk_regressor.joblib")
+    with (PROJECT_ROOT / "models/model_metadata.json").open("w", encoding="utf-8") as f:
+        json.dump(metrics, f, ensure_ascii=False, indent=2)
+    with (PROJECT_ROOT / "reports/metrics.json").open("w", encoding="utf-8") as f:
+        json.dump(metrics, f, ensure_ascii=False, indent=2)
+    return metrics
+
+
+if __name__ == "__main__":
+    m = train_all()
+    print(json.dumps(m["classification"], ensure_ascii=False, indent=2))
+    print(json.dumps(m["risk_regression"], ensure_ascii=False, indent=2))

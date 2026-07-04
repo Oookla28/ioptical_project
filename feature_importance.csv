@@ -1,0 +1,28 @@
+{
+  "project": {
+    "name": "光脉智联机器学习识别层",
+    "version": "1.0.0",
+    "random_seed": 20260704
+  },
+  "n_windows": 9000,
+  "label_distribution": {
+    "normal": 4056,
+    "construction_disturbance": 1490,
+    "leakage_suspected": 1289,
+    "structural_deformation": 943,
+    "temperature_anomaly": 689,
+    "device_anomaly": 533
+  },
+  "source_distribution": {
+    "simulated_normal": 3321,
+    "pseudo_label": 1319,
+    "simulated_construction": 1195,
+    "simulated_leakage": 1005,
+    "simulated_deformation": 723,
+    "simulated_temperature": 530,
+    "manual_verified": 504,
+    "simulated_device_fault": 403
+  },
+  "calibration_records": 160,
+  "demo_stream_records": 900
+}

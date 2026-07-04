@@ -1,0 +1,40 @@
+project:
+  name: 光脉智联机器学习识别层
+  version: 1.0.0
+  random_seed: 20260704
+
+data:
+  n_windows: 9000
+  validation_ratio: 0.18
+  test_ratio: 0.18
+  window_seconds: 5
+  stride_seconds: 1
+  source_policy:
+    - real_calibration_reference
+    - simulated_normal
+    - simulated_construction
+    - simulated_leakage
+    - simulated_deformation
+    - simulated_temperature
+    - simulated_device_fault
+    - pseudo_label
+    - manual_verified
+
+labels:
+  - normal
+  - construction_disturbance
+  - leakage_suspected
+  - structural_deformation
+  - temperature_anomaly
+  - device_anomaly
+
+risk_levels:
+  blue: [25, 40]
+  yellow: [40, 60]
+  orange: [60, 80]
+  red: [80, 100]
+
+edge:
+  cache_dir: edge_cache
+  max_cache_events: 2000
+  default_mode: offline_first

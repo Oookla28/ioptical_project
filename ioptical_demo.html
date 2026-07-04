@@ -1,0 +1,5137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>光脉智联城市生命线安全监测平台</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+
+  <style>
+:root {
+  --bg: #07111f;
+  --panel: #0d1b2e;
+  --panel-2: #10233b;
+  --panel-3: #142844;
+  --line: rgba(148, 163, 184, .20);
+  --text: #e8f1ff;
+  --muted: #91a3b8;
+  --brand: #2bd4ff;
+  --brand-2: #7cf5b8;
+  --warn: #ffd166;
+  --orange: #ff9f43;
+  --red: #ff5d73;
+  --ok: #56f0a0;
+  --blue: #4ea3ff;
+  --shadow: 0 18px 55px rgba(0, 0, 0, .35);
+  --radius: 22px;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+  background: radial-gradient(circle at top left, rgba(43, 212, 255, .18), transparent 28%),
+              radial-gradient(circle at 85% 18%, rgba(124, 245, 184, .12), transparent 24%),
+              var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+button, input, select { font: inherit; }
+.app-shell { display: grid; grid-template-columns: 286px 1fr; min-height: 100vh; }
+.sidebar {
+  border-right: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(8, 19, 34, .96), rgba(7, 14, 27, .96));
+  padding: 22px 18px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow: auto;
+}
+.brand { display: flex; align-items: center; gap: 14px; padding: 8px 6px 24px; }
+.brand-mark {
+  width: 52px; height: 52px; border-radius: 18px;
+  background: linear-gradient(135deg, var(--brand), #1976ff 55%, #3355ff);
+  color: #fff; display: grid; place-items: center;
+  font-weight: 900; letter-spacing: -1px; box-shadow: 0 0 35px rgba(43, 212, 255, .25);
+}
+.brand h1 { font-size: 22px; margin: 0; }
+.brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+.nav { display: grid; gap: 8px; }
+.nav button {
+  width: 100%; border: 0; color: var(--muted); text-align: left;
+  background: transparent; padding: 13px 14px; border-radius: 16px;
+  cursor: pointer; display: flex; align-items: center; gap: 12px;
+  transition: .18s ease; font-size: 14px;
+}
+.nav button:hover { background: rgba(255,255,255,.05); color: var(--text); }
+.nav button.active { background: linear-gradient(90deg, rgba(43,212,255,.18), rgba(124,245,184,.09)); color: var(--text); border: 1px solid rgba(43,212,255,.28); }
+.nav .ico { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 11px; background: rgba(255,255,255,.06); }
+.sidebar-card { margin-top: 18px; padding: 16px; background: rgba(255,255,255,.045); border: 1px solid var(--line); border-radius: 18px; }
+.card-label { font-size: 12px; color: var(--muted); margin-bottom: 10px; }
+.secure-line { display: flex; align-items: center; gap: 8px; margin: 8px 0; font-size: 13px; color: #c9d8ea; }
+.dot { width: 8px; height: 8px; border-radius: 99px; display: inline-block; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 12px var(--ok); }
+.dot.warn { background: var(--warn); box-shadow: 0 0 12px var(--warn); }
+.dot.red { background: var(--red); box-shadow: 0 0 12px var(--red); }
+.main { min-width: 0; }
+.topbar {
+  height: 92px; padding: 18px 28px; display: flex; align-items: center; justify-content: space-between;
+  border-bottom: 1px solid var(--line); background: rgba(7, 17, 31, .72); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 5;
+}
+.eyebrow { margin: 0 0 4px; color: var(--brand); font-size: 12px; text-transform: uppercase; letter-spacing: .14em; }
+.topbar h2 { margin: 0; font-size: 26px; }
+.top-actions { display: flex; align-items: center; gap: 12px; }
+.search-box { display: flex; align-items: center; gap: 9px; width: 330px; padding: 10px 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 16px; color: var(--muted); }
+.search-box input { width: 100%; border: 0; outline: 0; background: transparent; color: var(--text); }
+.search-box input::placeholder { color: #728198; }
+.ghost-btn, .primary-btn, .small-btn {
+  border: 1px solid rgba(43,212,255,.26); color: var(--text); background: rgba(43,212,255,.08);
+  padding: 10px 14px; border-radius: 14px; cursor: pointer; transition: .18s ease;
+}
+.primary-btn { background: linear-gradient(135deg, var(--brand), var(--brand-2)); color: #061528; font-weight: 800; }
+.small-btn { padding: 7px 10px; border-radius: 10px; font-size: 12px; }
+.ghost-btn:hover, .small-btn:hover { background: rgba(43,212,255,.16); }
+.clock { color: var(--muted); font-size: 13px; min-width: 152px; text-align: right; }
+.view { padding: 24px 28px 42px; }
+.grid { display: grid; gap: 18px; }
+.grid.cols-2 { grid-template-columns: minmax(0, 1.45fr) minmax(320px, .72fr); }
+.grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.kpi-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; margin-bottom: 18px; }
+.card, .kpi-card, .panel {
+  background: linear-gradient(180deg, rgba(16, 35, 59, .86), rgba(10, 25, 43, .88));
+  border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.kpi-card { padding: 16px; min-height: 112px; position: relative; overflow: hidden; }
+.kpi-card:after { content: ""; position: absolute; right: -30px; top: -30px; width: 92px; height: 92px; border-radius: 50%; background: rgba(43,212,255,.10); }
+.kpi-name { color: var(--muted); font-size: 12px; }
+.kpi-value { font-size: 29px; font-weight: 900; margin: 8px 0 3px; letter-spacing: -.03em; }
+.kpi-desc { color: #9fb0c5; font-size: 12px; line-height: 1.4; }
+.panel { padding: 18px; }
+.panel-title { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; gap: 10px; }
+.panel-title h3 { margin: 0; font-size: 18px; }
+.panel-title p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+.badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 5px 9px; font-size: 12px; background: rgba(255,255,255,.07); color: #c9d8ea; border: 1px solid var(--line); white-space: nowrap; }
+.badge.red { background: rgba(255,93,115,.16); color: #ffd5db; border-color: rgba(255,93,115,.35); }
+.badge.orange { background: rgba(255,159,67,.16); color: #ffe2c4; border-color: rgba(255,159,67,.35); }
+.badge.yellow { background: rgba(255,209,102,.14); color: #fff1c9; border-color: rgba(255,209,102,.35); }
+.badge.blue { background: rgba(78,163,255,.14); color: #cfe5ff; border-color: rgba(78,163,255,.35); }
+.badge.green { background: rgba(86,240,160,.14); color: #ccffe4; border-color: rgba(86,240,160,.35); }
+.map-wrap { position: relative; min-height: 500px; }
+.network-map { width: 100%; height: auto; display: block; border-radius: 22px; overflow: hidden; }
+.map-grid path { stroke: rgba(148,163,184,.12); stroke-width: 1; }
+.districts path { fill: rgba(255,255,255,.035); stroke: rgba(148,163,184,.18); }
+.fiber-line { fill: none; stroke-width: 7; stroke-linecap: round; filter: url(#glow); }
+.main-line { stroke: rgba(78,163,255,.62); }
+.branch-line { stroke: rgba(43,212,255,.42); stroke-width: 4; }
+.fiber-heat { fill:none; stroke:url(#heat); stroke-width: 3; stroke-linecap:round; stroke-dasharray: 8 10; animation: dash 6s linear infinite; }
+@keyframes dash { to { stroke-dashoffset: -180; } }
+.station circle { fill: #061528; stroke: var(--brand); stroke-width: 4; }
+.station text, .event text, .poi text { fill: #dceaff; font-size: 16px; pointer-events: none; }
+.event circle:first-child { stroke-width: 3; fill: #061528; }
+.event.red circle:first-child { stroke: var(--red); }
+.event.orange circle:first-child { stroke: var(--orange); }
+.event.yellow circle:first-child { stroke: var(--warn); }
+.event .pulse { fill: none; stroke: var(--red); opacity: .55; animation: pulse 1.8s ease-out infinite; }
+@keyframes pulse { 0%{ transform:scale(.6); opacity:.8;} 100%{ transform:scale(1.8); opacity:0;} }
+.poi rect { fill: rgba(124,245,184,.12); stroke: rgba(124,245,184,.32); }
+.map-tip { position: absolute; left: 20px; bottom: 20px; padding: 12px 14px; background: rgba(6,21,40,.82); border: 1px solid var(--line); border-radius: 14px; color: #cfe0f5; font-size: 13px; }
+.alert-list { display: grid; gap: 12px; }
+.alert-item { padding: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.045); border-radius: 16px; }
+.alert-top { display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom: 10px; }
+.alert-item h4 { margin: 0; font-size: 15px; }
+.alert-meta { color: var(--muted); font-size: 12px; line-height: 1.6; }
+.progress { height: 8px; background: rgba(255,255,255,.07); border-radius: 999px; overflow: hidden; }
+.progress span { display:block; height:100%; border-radius:999px; background: linear-gradient(90deg, var(--brand), var(--brand-2)); }
+.table-tools { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom: 12px; }
+.table-tools input, .table-tools select { background: rgba(255,255,255,.06); color: var(--text); border: 1px solid var(--line); border-radius: 12px; padding: 9px 11px; outline:0; }
+.table-tools select option { color: #061528; }
+.data-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: 16px; }
+.data-table th, .data-table td { padding: 11px 10px; border-bottom: 1px solid rgba(148,163,184,.12); text-align: left; font-size: 13px; }
+.data-table th { color: #b9c8dc; font-weight: 700; background: rgba(255,255,255,.045); position: sticky; top: 0; }
+.data-table td { color: #dbe7f6; }
+.table-wrap { max-height: 520px; overflow: auto; border: 1px solid var(--line); border-radius: 18px; }
+.chart { width: 100%; min-height: 220px; }
+.bar-chart { display: grid; gap: 12px; padding: 8px 0; }
+.bar-row { display:grid; grid-template-columns: 80px 1fr 62px; align-items:center; gap: 10px; font-size: 13px; }
+.bar-track { height: 12px; background: rgba(255,255,255,.07); border-radius:999px; overflow:hidden; }
+.bar-fill { height:100%; background: linear-gradient(90deg, var(--brand), var(--brand-2)); border-radius:999px; }
+.device-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; }
+.device-card { padding:16px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.04); }
+.device-head { display:flex; justify-content:space-between; align-items:start; gap:10px; }
+.device-card h4 { margin:0; }
+.device-card p { margin:6px 0 0; color: var(--muted); font-size:13px; }
+.metric-line { display:grid; grid-template-columns: repeat(3,1fr); gap:10px; margin-top:14px; }
+.metric { padding:10px; background:rgba(0,0,0,.18); border-radius:14px; }
+.metric span { color:var(--muted); font-size:12px; display:block; }
+.metric strong { display:block; margin-top:5px; font-size:16px; }
+.case-grid { display:grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap:16px; }
+.case-card { padding:18px; min-height:210px; border:1px solid var(--line); border-radius:20px; background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); position:relative; overflow:hidden; }
+.case-card:before { content:""; position:absolute; inset:auto -60px -60px auto; width:160px; height:160px; border-radius:50%; background:rgba(43,212,255,.09); }
+.case-card h4 { margin: 12px 0 8px; font-size:17px; }
+.case-card p { color:#b8c8db; font-size:13px; line-height:1.65; }
+.form-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:14px; }
+.form-item { padding:14px; border:1px solid var(--line); border-radius:16px; background:rgba(255,255,255,.04); }
+.form-item label { display:block; color: var(--muted); font-size:12px; margin-bottom:8px; }
+.form-item input, .form-item select { width:100%; border:1px solid var(--line); background:rgba(0,0,0,.16); color:var(--text); border-radius:12px; padding:10px; }
+.report-block { padding: 16px; border-radius: 18px; background: rgba(255,255,255,.045); border:1px solid var(--line); margin-bottom: 14px; }
+.report-block h4 { margin: 0 0 8px; }
+.report-block p, .report-block li { color:#bfd0e4; line-height:1.7; font-size:14px; }
+.tabs { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.tab { padding:8px 11px; border:1px solid var(--line); color:var(--muted); border-radius:999px; background:rgba(255,255,255,.035); cursor:pointer; }
+.tab.active { color:#061528; background:linear-gradient(135deg,var(--brand),var(--brand-2)); font-weight:800; }
+.toast { position: fixed; right: 24px; bottom: 24px; padding: 13px 16px; background: #10233b; color: var(--text); border: 1px solid rgba(43,212,255,.35); border-radius: 14px; box-shadow: var(--shadow); z-index: 20; opacity: 0; transform: translateY(12px); pointer-events: none; transition: .25s; }
+.toast.show { opacity: 1; transform: translateY(0); }
+@media (max-width: 1250px) {
+  .app-shell { grid-template-columns: 96px 1fr; }
+  .brand div:not(.brand-mark), .nav .txt, .sidebar-card { display:none; }
+  .brand { justify-content:center; }
+  .nav button { justify-content:center; }
+  .kpi-row { grid-template-columns: repeat(3, 1fr); }
+  .grid.cols-2, .grid.cols-3, .case-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .app-shell { display:block; }
+  .sidebar { position:relative; width:100%; height:auto; }
+  .brand div:not(.brand-mark), .nav .txt { display:block; }
+  .nav { grid-template-columns: repeat(2,1fr); }
+  .topbar { height:auto; display:grid; gap:12px; }
+  .top-actions { display:grid; width:100%; }
+  .search-box { width:100%; }
+  .kpi-row, .grid.cols-4, .device-grid, .form-grid { grid-template-columns: 1fr; }
+}
+@media print {
+  .sidebar, .topbar, .ghost-btn, .primary-btn, .small-btn, .tabs, .table-tools { display:none!important; }
+  .app-shell { display:block; }
+  body { background:#fff; color:#111; }
+  .view { padding:0; }
+  .panel, .kpi-card, .card { box-shadow:none; background:#fff; color:#111; border-color:#ddd; }
+}
+
+
+a.ghost-btn, a.primary-btn, a.small-btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.kpi-value, .metric strong, .clock, .plan-line strong, .quote-box { font-variant-numeric: tabular-nums; }
+.plan-card { position: relative; overflow: hidden; min-height: 292px; display: flex; flex-direction: column; }
+.plan-card.featured { background: linear-gradient(155deg, rgba(37,99,235,.95), rgba(67,56,202,.95)); border-color: rgba(124,245,184,.32); transform: translateY(-2px); }
+.plan-card.featured:after { content: "核心订阅服务"; position: absolute; right: 18px; top: 18px; padding: 9px 16px; border-radius: 999px; background: linear-gradient(135deg, #ffd166, #ff7a1a); color: #fff; font-weight: 900; box-shadow: 0 16px 34px rgba(255,122,26,.22); }
+.plan-tag { display: inline-flex; width: max-content; padding: 6px 10px; border-radius: 999px; background: rgba(43,212,255,.10); border: 1px solid rgba(43,212,255,.25); color: #bdefff; font-size: 12px; margin-bottom: 18px; }
+.plan-card h3 { margin: 0; font-size: 28px; letter-spacing: -.04em; }
+.plan-card p { margin: 10px 0 18px; color: #b9c8dc; font-size: 15px; }
+.plan-card.featured p { color: rgba(255,255,255,.78); }
+.plan-lines { margin-top: auto; border-top: 1px solid rgba(255,255,255,.10); }
+.plan-line { display: flex; justify-content: space-between; gap: 16px; padding: 15px 0; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; color: #c7d6e8; }
+.plan-line strong { color: #eef6ff; font-size: 20px; text-align: right; }
+.plan-action { margin-top: 18px; width: 100%; }
+.flow-steps { display:grid; gap:12px; }
+.flow-steps div { display:grid; grid-template-columns: 44px 1fr; gap: 4px 12px; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: rgba(255,255,255,.04); }
+.flow-steps b { grid-row: span 2; width: 38px; height:38px; border-radius: 14px; display:grid; place-items:center; background: rgba(43,212,255,.12); color: var(--brand); }
+.flow-steps span { font-weight:800; }
+.flow-steps p { margin: 0; color: var(--muted); font-size: 13px; }
+.modal-mask { position: fixed; inset: 0; background: rgba(3,9,18,.72); backdrop-filter: blur(10px); z-index: 50; display: grid; place-items: center; padding: 22px; }
+.modal-mask[hidden] { display: none; }
+.modal-card { width: min(780px, 96vw); background: linear-gradient(180deg, rgba(16,35,59,.98), rgba(10,25,43,.98)); border: 1px solid rgba(43,212,255,.25); border-radius: 26px; box-shadow: 0 28px 90px rgba(0,0,0,.48); padding: 22px; }
+.modal-head { display:flex; align-items:flex-start; justify-content:space-between; gap:14px; margin-bottom:16px; }
+.modal-head h3 { margin:0; font-size:22px; }
+.modal-head p { margin:6px 0 0; color:var(--muted); }
+.quote-box { padding: 16px; border-radius: 18px; border: 1px solid rgba(124,245,184,.26); background: rgba(124,245,184,.09); color: #d8ffe9; line-height: 1.7; }
+@media (max-width: 1250px) { .plan-card.featured { transform: none; } }
+
+.brand-lightning { width: 30px; height: 30px; fill: #fff; filter: drop-shadow(0 5px 10px rgba(0,0,0,.28)); }
+
+
+/* 三级盈利生态订阅区：改为与光脉智联主题统一的深蓝/青蓝/青绿色系 */
+.pricing-shell { padding: 8px 4px 2px; }
+.pricing-title { text-align:center; margin: 8px 0 34px; }
+.pricing-title h3 { margin:0; font-size: clamp(30px, 3vw, 46px); font-weight: 900; letter-spacing: -.06em; color: var(--text); }
+.pricing-title p { margin:12px auto 0; max-width: 760px; color: var(--muted); font-size: 15px; }
+.pricing-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; align-items: stretch; }
+.pulse-pricing-card {
+  position:relative; min-height: 342px; padding: 42px 38px; border-radius: 40px; cursor:pointer;
+  display:flex; flex-direction:column; text-align:center; overflow:hidden;
+  color: var(--text);
+  background: linear-gradient(155deg, rgba(16,35,59,.96), rgba(9,22,39,.94));
+  border: 1px solid rgba(43,212,255,.18);
+  box-shadow: 0 24px 62px rgba(0,0,0,.34), inset 0 1px 0 rgba(255,255,255,.045);
+  transition: transform .30s ease, box-shadow .30s ease, border-color .30s ease, filter .30s ease;
+}
+.pulse-pricing-card:before {
+  content:""; position:absolute; inset:-90px -90px auto auto; width:190px; height:190px; border-radius:50%;
+  background: radial-gradient(circle, rgba(43,212,255,.18), transparent 64%);
+  pointer-events:none;
+}
+.pulse-pricing-card:after {
+  content:""; position:absolute; left:24px; right:24px; bottom:0; height:1px;
+  background: linear-gradient(90deg, transparent, rgba(43,212,255,.36), rgba(124,245,184,.26), transparent);
+  pointer-events:none;
+}
+.pulse-pricing-card:hover { transform: translateY(-8px); border-color: rgba(43,212,255,.38); box-shadow:0 32px 76px rgba(0,0,0,.44), 0 0 42px rgba(43,212,255,.10); filter:saturate(1.04); }
+.pulse-pricing-card:nth-child(1) { background: linear-gradient(155deg, rgba(15,34,58,.98), rgba(8,24,43,.96)); }
+.pulse-pricing-card:nth-child(1):before { background: radial-gradient(circle, rgba(78,163,255,.20), transparent 66%); }
+.pulse-pricing-card:nth-child(2), .pulse-pricing-card.featured {
+  background: linear-gradient(155deg, rgba(17,50,79,.98), rgba(10,35,61,.96) 52%, rgba(8,29,52,.96));
+  border-color: rgba(43,212,255,.34);
+  box-shadow: 0 30px 76px rgba(0,0,0,.42), 0 0 44px rgba(43,212,255,.12), inset 0 1px 0 rgba(255,255,255,.06);
+  transform: translateY(-8px);
+}
+.pulse-pricing-card:nth-child(2):before, .pulse-pricing-card.featured:before { background: radial-gradient(circle, rgba(43,212,255,.26), rgba(124,245,184,.10) 45%, transparent 68%); }
+.pulse-pricing-card:nth-child(2):hover, .pulse-pricing-card.featured:hover { transform: translateY(-14px); box-shadow:0 38px 88px rgba(0,0,0,.50), 0 0 55px rgba(43,212,255,.18); }
+.pulse-pricing-card:nth-child(3) { background: linear-gradient(155deg, rgba(14,42,57,.98), rgba(8,35,45,.96)); border-color: rgba(124,245,184,.24); }
+.pulse-pricing-card:nth-child(3):before { background: radial-gradient(circle, rgba(124,245,184,.19), transparent 66%); }
+.pulse-pricing-badge {
+  position:absolute; top:18px; right:24px; padding:8px 15px; border-radius:999px;
+  background:linear-gradient(135deg, rgba(43,212,255,.28), rgba(124,245,184,.20));
+  color:#dffcff; border:1px solid rgba(124,245,184,.36); font-weight:900; font-size:13px;
+  box-shadow:0 12px 30px rgba(43,212,255,.13); white-space:nowrap;
+}
+.pulse-pricing-card h3 { margin:0 0 12px; font-size: clamp(23px, 2vw, 30px); font-weight:900; letter-spacing:-.04em; color:#eef8ff; position:relative; z-index:1; }
+.pulse-pricing-card p { margin:0 0 32px; font-size:17px; font-weight:650; color:#a8bdd4; position:relative; z-index:1; }
+.pulse-pricing-card.featured p { color:#bfefff; }
+.pulse-pricing-list { list-style:none; padding:0; margin:auto 0 0; display:grid; gap: 20px; width:100%; position:relative; z-index:1; }
+.pulse-pricing-list li { display:flex; align-items:center; justify-content:space-between; gap:14px; padding-bottom:14px; font-size:17px; font-weight:650; color:#c9d8ea; border-bottom:1px solid rgba(148,163,184,.16); }
+.pulse-pricing-list strong { color:#f4fbff; font-size:20px; text-align:right; text-shadow:0 0 18px rgba(43,212,255,.12); }
+.pulse-pricing-card .alert-meta { color:#a8bdd4; position:relative; z-index:1; }
+.pulse-pricing-card .plan-action { position:relative; z-index:1; }
+.pulse-lead-panel { margin-top: 30px; padding: 24px; border-radius: 28px; background: linear-gradient(135deg, rgba(43,212,255,.10), rgba(124,245,184,.07)); border:1px solid rgba(43,212,255,.22); display:flex; align-items:center; justify-content:space-between; gap:18px; }
+.pulse-lead-panel h4 { margin:0 0 6px; font-size:20px; }
+.pulse-lead-panel p { margin:0; color: var(--muted); line-height:1.65; }
+.lead-frame-link { text-decoration:none; }
+@media (max-width: 1050px) { .pricing-grid { grid-template-columns:1fr; } .pulse-pricing-card:nth-child(2), .pulse-pricing-card.featured { transform:none; } .pulse-pricing-card:hover, .pulse-pricing-card.featured:hover { transform: translateY(-8px); } .pulse-lead-panel { align-items:flex-start; flex-direction:column; } }
+
+
+/* 路演演示增强：保持原风格，仅增加更细腻的运行感 */
+.demo-chip { gap: 8px; background: rgba(86,240,160,.10); border-color: rgba(86,240,160,.28); }
+.demo-chip .dot { width: 7px; height: 7px; }
+.kpi-value, .metric strong, .data-table td { transition: color .35s ease, opacity .35s ease; }
+.kpi-card:hover .kpi-value { color: #7cf5b8; }
+.fiber-heat { animation-duration: 11.8s; }
+.event circle:first-child { filter: drop-shadow(0 0 10px rgba(43,212,255,.18)); }
+.event.red circle:first-child { animation: eventBreathRed 5.8s ease-in-out infinite; }
+.event.orange circle:first-child { animation: eventBreathOrange 7.4s ease-in-out infinite; }
+.event.yellow circle:first-child { animation: eventBreathYellow 9.2s ease-in-out infinite; }
+@keyframes eventBreathRed { 0%,100%{ stroke-width:3; opacity:.92 } 50%{ stroke-width:5; opacity:1 } }
+@keyframes eventBreathOrange { 0%,100%{ stroke-width:3; opacity:.86 } 50%{ stroke-width:4.5; opacity:1 } }
+@keyframes eventBreathYellow { 0%,100%{ stroke-width:3; opacity:.82 } 50%{ stroke-width:4; opacity:.98 } }
+.live-soft { text-shadow: 0 0 16px rgba(43,212,255,.14); }
+
+
+/* 订阅服务增强区：沿用原深色科技风，不引入新风格 */
+.business-mini-title { margin: 24px 0 14px; display:flex; align-items:flex-end; justify-content:space-between; gap:14px; }
+.business-mini-title h3 { margin:0; font-size:20px; }
+.business-mini-title p { margin:5px 0 0; color:var(--muted); font-size:13px; }
+.subscription-stats { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:14px; margin: 18px 0; }
+.subscription-stat { padding:16px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.045); }
+.subscription-stat span { display:block; color:var(--muted); font-size:12px; }
+.subscription-stat strong { display:block; margin-top:8px; font-size:25px; letter-spacing:-.04em; }
+.subscription-stat p { margin:6px 0 0; color:#9fb0c5; font-size:12px; line-height:1.45; }
+.subscribe-compare { width:100%; border-collapse:collapse; overflow:hidden; border-radius:18px; }
+.subscribe-compare th, .subscribe-compare td { padding:13px 12px; border-bottom:1px solid rgba(148,163,184,.13); text-align:left; font-size:13px; }
+.subscribe-compare th { background:rgba(255,255,255,.055); color:#c8d8ec; }
+.subscribe-compare td { color:#dbe7f6; }
+.subscribe-compare td strong { color:#fff; }
+.lead-form-shell { display:grid; grid-template-columns: minmax(0,1fr) minmax(360px,.72fr); gap:18px; margin-top:18px; }
+.lead-card { padding:18px; border-radius:22px; border:1px solid var(--line); background:linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.025)); }
+.lead-card h4 { margin:0 0 8px; font-size:18px; }
+.lead-card p { margin:0 0 14px; color:var(--muted); line-height:1.7; font-size:14px; }
+.lead-form-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px; }
+.lead-form-grid .form-item { padding:12px; }
+.lead-form-grid .form-item.full { grid-column:1 / -1; }
+.lead-form-grid textarea { width:100%; min-height:88px; resize:vertical; border:1px solid var(--line); background:rgba(0,0,0,.16); color:var(--text); border-radius:12px; padding:10px; outline:0; }
+.quote-summary { display:grid; gap:12px; }
+.quote-summary-item { padding:13px; border:1px solid rgba(43,212,255,.20); border-radius:16px; background:rgba(43,212,255,.055); }
+.quote-summary-item span { color:var(--muted); font-size:12px; display:block; }
+.quote-summary-item strong { font-size:20px; display:block; margin-top:6px; }
+@media (max-width: 1050px) { .subscription-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } .lead-form-shell { grid-template-columns:1fr; } }
+@media (max-width: 760px) { .subscription-stats, .lead-form-grid { grid-template-columns:1fr; } }
+
+  
+
+/* AI模型中心：让演示看起来像真实机器学习平台运行态 */
+.ml-hero { display:grid; grid-template-columns: minmax(0,1.25fr) minmax(360px,.75fr); gap:18px; align-items:stretch; }
+.ml-hero-main { position:relative; overflow:hidden; padding:22px; border-radius:26px; border:1px solid rgba(43,212,255,.24); background: radial-gradient(circle at 15% 20%, rgba(43,212,255,.18), transparent 34%), linear-gradient(180deg, rgba(16,35,59,.92), rgba(10,25,43,.92)); box-shadow: var(--shadow); }
+.ml-hero-main:after { content:""; position:absolute; right:-80px; top:-80px; width:220px; height:220px; border-radius:50%; background:rgba(124,245,184,.10); filter: blur(1px); }
+.ml-hero-main h3 { margin:0; font-size:24px; letter-spacing:-.04em; }
+.ml-hero-main p { margin:8px 0 0; color:var(--muted); line-height:1.7; }
+.ml-live-row { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:12px; margin-top:20px; }
+.ml-live-stat { padding:14px; border-radius:18px; border:1px solid rgba(148,163,184,.16); background:rgba(255,255,255,.045); }
+.ml-live-stat span { display:block; color:var(--muted); font-size:12px; }
+.ml-live-stat strong { display:block; margin-top:7px; font-size:24px; font-variant-numeric:tabular-nums; }
+.ml-model-card { padding:18px; border-radius:26px; border:1px solid rgba(124,245,184,.22); background:linear-gradient(180deg, rgba(124,245,184,.095), rgba(43,212,255,.055)); }
+.ml-model-card h4 { margin:0 0 8px; font-size:18px; }
+.ml-model-card p { color:var(--muted); margin:0; line-height:1.65; font-size:13px; }
+.ml-model-meta { display:grid; gap:10px; margin-top:14px; }
+.ml-model-meta div { display:flex; justify-content:space-between; gap:10px; padding:10px 0; border-bottom:1px solid rgba(255,255,255,.08); color:#cfe0f5; }
+.ml-model-meta span { color:var(--muted); }
+.ml-pipeline { display:grid; grid-template-columns: repeat(6,minmax(0,1fr)); gap:10px; }
+.ml-step { min-height:116px; padding:14px; border-radius:18px; border:1px solid var(--line); background:rgba(255,255,255,.04); position:relative; overflow:hidden; }
+.ml-step:before { content:""; position:absolute; width:54px; height:54px; border-radius:50%; right:-18px; top:-18px; background:rgba(43,212,255,.08); }
+.ml-step b { display:grid; place-items:center; width:34px; height:34px; border-radius:13px; background:rgba(43,212,255,.12); color:var(--brand); margin-bottom:10px; }
+.ml-step strong { display:block; font-size:14px; }
+.ml-step p { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.5; }
+.ml-step.running { border-color:rgba(86,240,160,.36); box-shadow:0 0 0 1px rgba(86,240,160,.08) inset; }
+.ml-step.running b { background:rgba(86,240,160,.15); color:var(--ok); }
+.feature-bars { display:grid; gap:12px; }
+.feature-row { display:grid; grid-template-columns: 106px 1fr 48px; gap:10px; align-items:center; font-size:13px; }
+.feature-row span:first-child { color:#dceaff; white-space:nowrap; }
+.feature-track { height:11px; border-radius:999px; background:rgba(255,255,255,.07); overflow:hidden; }
+.feature-fill { height:100%; border-radius:999px; background:linear-gradient(90deg, var(--brand), var(--brand-2)); transition:width .55s ease; }
+.prob-list { display:grid; gap:10px; }
+.prob-item { padding:12px; border-radius:16px; border:1px solid rgba(148,163,184,.14); background:rgba(255,255,255,.035); }
+.prob-top { display:flex; justify-content:space-between; gap:10px; margin-bottom:8px; font-size:13px; }
+.ml-terminal-grid { display:grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap:12px; }
+.ml-terminal { padding:14px; border:1px solid var(--line); border-radius:18px; background:rgba(255,255,255,.04); }
+.ml-terminal h4 { margin:0; font-size:15px; }
+.ml-terminal p { margin:6px 0 0; color:var(--muted); font-size:12px; line-height:1.55; }
+.ml-terminal .metric-line { grid-template-columns: repeat(2,1fr); }
+.ml-log { height:230px; overflow:hidden; display:grid; align-content:end; gap:8px; padding:12px; border-radius:18px; background:rgba(0,0,0,.18); border:1px solid rgba(148,163,184,.14); font-family:"Cascadia Mono","Consolas",monospace; }
+.ml-log-line { color:#cfe0f5; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ml-log-line span { color:var(--brand-2); }
+.ml-matrix { display:grid; grid-template-columns: 92px repeat(4,1fr); gap:6px; font-size:12px; }
+.ml-matrix div { padding:10px 8px; border-radius:12px; background:rgba(255,255,255,.045); text-align:center; color:#cfe0f5; }
+.ml-matrix .head { color:var(--muted); background:rgba(255,255,255,.025); }
+.ml-matrix .good { background:rgba(86,240,160,.13); color:#ddfff0; }
+.ml-matrix .warn { background:rgba(255,209,102,.12); color:#fff1c9; }
+.ml-matrix .bad { background:rgba(255,93,115,.12); color:#ffd5db; }
+.ml-data-tags { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.ml-data-tags span { padding:7px 9px; border-radius:999px; border:1px solid rgba(43,212,255,.22); background:rgba(43,212,255,.07); color:#cfefff; font-size:12px; }
+@media (max-width: 1250px) { .ml-hero { grid-template-columns:1fr; } .ml-pipeline { grid-template-columns: repeat(3,minmax(0,1fr)); } .ml-live-row { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 760px) { .ml-pipeline, .ml-terminal-grid, .ml-live-row { grid-template-columns:1fr; } .feature-row { grid-template-columns:88px 1fr 42px; } }
+
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-label="光脉智联图标"><svg class="brand-lightning" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.6 1.8 4 13.2h7.2l-1.1 9 9.9-13.4h-7.4l1-7Z"/></svg></div>
+        <div>
+          <h1>光脉智联</h1>
+          <p>城市生命线光纤神经元</p>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-card">
+        <div class="card-label">系统安全状态</div>
+        <div class="secure-line"><span class="dot ok"></span> 国密加密通道</div>
+        <div class="secure-line"><span class="dot ok"></span> 零信任访问校验</div>
+        <div class="secure-line"><span class="dot warn"></span> 4 条待审计日志</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">SaaS Monitoring Platform</p>
+          <h2 id="pageTitle">总览驾驶舱</h2>
+        </div>
+        <div class="top-actions">
+          <div class="search-box">
+            <span>⌕</span>
+            <input id="globalSearch" placeholder="搜索管线、设备、预警、校准记录" />
+          </div>
+          <button class="ghost-btn" id="exportBtn">导出当前报表</button>
+          <a class="ghost-btn" id="apkBtn" href="downloads/guangmai.apk" download>下载 Android 版</a>
+          <span class="badge green demo-chip"><span class="dot ok"></span>边缘终端在线</span>
+          <div class="clock" id="clock"></div>
+        </div>
+      </header>
+
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <template id="mapTemplate">
+    <svg class="network-map" viewBox="0 0 900 500" role="img" aria-label="光纤监测GIS示意图">
+      <defs>
+        <linearGradient id="heat" x1="0" x2="1" y1="0" y2="0">
+          <stop offset="0%" stop-color="#20d3ff" />
+          <stop offset="45%" stop-color="#56f0a0" />
+          <stop offset="70%" stop-color="#ffd166" />
+          <stop offset="100%" stop-color="#ff5d73" />
+        </linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+      </defs>
+      <rect x="0" y="0" width="900" height="500" rx="24" fill="#061528" />
+      <g class="map-grid">
+        <path d="M60 70H840 M60 150H840 M60 230H840 M60 310H840 M60 390H840" />
+        <path d="M100 40V450 M220 40V450 M340 40V450 M460 40V450 M580 40V450 M700 40V450 M820 40V450" />
+      </g>
+      <g class="districts">
+        <path d="M80 80 L280 55 L360 170 L250 270 L90 230 Z" />
+        <path d="M380 70 L760 90 L820 220 L690 320 L440 270 Z" />
+        <path d="M120 300 L330 285 L425 410 L240 455 L95 405 Z" />
+        <path d="M500 315 L820 330 L790 440 L560 455 Z" />
+      </g>
+      <path class="fiber-line main-line" d="M70 230 C185 170, 260 165, 355 220 S530 325, 680 270 S790 210, 840 245" />
+      <path class="fiber-line branch-line" d="M360 220 C390 155, 455 105, 555 120 S690 160, 790 125" />
+      <path class="fiber-line branch-line" d="M392 245 C360 315, 315 365, 230 405" />
+      <path class="fiber-line branch-line" d="M610 286 C620 350, 670 385, 775 400" />
+      <path class="fiber-heat" d="M70 230 C185 170, 260 165, 355 220 S530 325, 680 270 S790 210, 840 245" />
+      <g class="station" data-name="DAS-GM-001 燃气主干线A" transform="translate(70,230)"><circle r="10"/><text x="14" y="4">1号解调仪</text></g>
+      <g class="station" data-name="DAS-GM-002 供水输送线B" transform="translate(555,120)"><circle r="10"/><text x="14" y="4">2号解调仪</text></g>
+      <g class="station" data-name="DAS-GM-003 桥梁监测C" transform="translate(230,405)"><circle r="10"/><text x="14" y="4">桥梁C</text></g>
+      <g class="station" data-name="DAS-GM-004 隧道监测D" transform="translate(775,400)"><circle r="10"/><text x="14" y="4">隧道D</text></g>
+      <g class="event red" data-name="红色预警：第三方施工破坏 K12+430" transform="translate(462,274)"><circle r="15"/><circle r="26" class="pulse"/><text x="22" y="5">K12+430</text></g>
+      <g class="event orange" data-name="橙色预警：微小泄漏疑似 K06+820" transform="translate(298,185)"><circle r="12"/><text x="18" y="4">泄漏疑似</text></g>
+      <g class="event yellow" data-name="黄色预警：桥梁微形变 P3墩柱" transform="translate(260,370)"><circle r="10"/><text x="16" y="4">微形变</text></g>
+      <g class="poi" transform="translate(690,320)"><rect x="-46" y="-18" width="92" height="36" rx="12"/><text text-anchor="middle" y="5">应急联动站</text></g>
+    </svg>
+  </template>
+  <script>if ('serviceWorker' in navigator) { navigator.serviceWorker.register('service-worker.js').catch(()=>{}); }</script>
+
+  <script>
+// 光脉智联平台 API 配置
+// 默认与后端同域部署；如果单独打开 index.html，则自动连接本机 8000 端口。
+window.GUANGMAI_API_BASE = window.GUANGMAI_API_BASE || (location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '');
+
+  </script>
+  <script>
+const platformData = {
+  "projectName": "光脉智联——城市生命线光纤神经元平台",
+  "systemName": "光脉智联 SaaS 城市生命线安全监测平台",
+  "slogan": "分布式光纤连续感知 · AI智能识别 · GIS数字孪生 · 分级预警闭环",
+  "techIndicators": [
+    {
+      "name": "单套探测距离",
+      "value": "25 km",
+      "desc": "单模光纤连续分布式监测"
+    },
+    {
+      "name": "定位精度",
+      "value": "≤5 m",
+      "desc": "泄漏、外破、断丝等事件定位"
+    },
+    {
+      "name": "报警响应",
+      "value": "≤5 s",
+      "desc": "事件识别后多端同步推送"
+    },
+    {
+      "name": "扫描周期",
+      "value": "<2 s",
+      "desc": "高频采样与快速刷新"
+    },
+    {
+      "name": "识别准确率",
+      "value": "≥93%",
+      "desc": "AI声纹/振动特征识别"
+    },
+    {
+      "name": "综合误报率",
+      "value": "≤5%",
+      "desc": "多参数融合判别降误报"
+    }
+  ],
+  "modules": [
+    {
+      "name": "实时监测与数据管理",
+      "desc": "接入解调仪、光纤通道、结构增敏阵列，完成温度、应变、振动、声学数据采集、回放与导出。"
+    },
+    {
+      "name": "AI智能识别与分级预警",
+      "desc": "识别管道泄漏、第三方施工破坏、结构微形变、温升火灾等事件，按红橙黄蓝分级闭环处置。"
+    },
+    {
+      "name": "GIS数字孪生可视化",
+      "desc": "以地图/管线/桥隧模型展示监测路由、风险热力图、隐患点位和设施健康趋势。"
+    },
+    {
+      "name": "数据安全与权限体系",
+      "desc": "支持国密加密、零信任访问、RBAC多角色权限和审计日志。"
+    },
+    {
+      "name": "硬件校准与质量追踪",
+      "desc": "接入阴极保护/硬件联调测试数据，评估程序读数与万用表读数偏差，形成校准报表。"
+    }
+  ],
+  "cases": [
+    {
+      "title": "珠海澳门拱北输水工程",
+      "scene": "输水管道安全监测",
+      "length": "15 km+",
+      "result": "识别23起施工隐患、2起泄漏隐患，准确率95%+，误报率<3%",
+      "status": "标杆案例"
+    },
+    {
+      "title": "济南东湖调水工程",
+      "scene": "输水隧洞结构安全",
+      "length": "8.1 km",
+      "result": "捕捉3处微小形变隐患，支撑长期结构健康评估",
+      "status": "工程验证"
+    },
+    {
+      "title": "某县域燃气管网",
+      "scene": "燃气泄漏与第三方外破",
+      "length": "320 km",
+      "result": "识别17起施工振动隐患，误报率由40%降至约3%",
+      "status": "下沉市场"
+    },
+    {
+      "title": "某中小城市公路桥梁",
+      "scene": "桥梁微形变监测",
+      "length": "860 m",
+      "result": "捕捉3处0.03—0.08mm微小形变，数据准确率96%+",
+      "status": "桥梁场景"
+    },
+    {
+      "title": "某县域隧道",
+      "scene": "隧道形变与火灾预警",
+      "length": "1.2 km",
+      "result": "识别2处衬砌微形变与1起温度异常，提前推送预警",
+      "status": "隧道场景"
+    }
+  ],
+  "deviceList": [
+    {
+      "id": "DAS-GM-001",
+      "name": "1号分布式光纤解调仪",
+      "route": "燃气主干线A",
+      "distance": "24.6km",
+      "status": "在线",
+      "health": 98,
+      "temp": "36.8℃",
+      "channels": "8/8"
+    },
+    {
+      "id": "DAS-GM-002",
+      "name": "2号分布式光纤解调仪",
+      "route": "供水输送线B",
+      "distance": "15.2km",
+      "status": "在线",
+      "health": 96,
+      "temp": "35.1℃",
+      "channels": "6/8"
+    },
+    {
+      "id": "DAS-GM-003",
+      "name": "3号分布式光纤解调仪",
+      "route": "桥梁结构监测C",
+      "distance": "0.86km",
+      "status": "在线",
+      "health": 94,
+      "temp": "34.5℃",
+      "channels": "4/4"
+    },
+    {
+      "id": "DAS-GM-004",
+      "name": "4号分布式光纤解调仪",
+      "route": "隧道衬砌监测D",
+      "distance": "1.2km",
+      "status": "巡检",
+      "health": 88,
+      "temp": "38.2℃",
+      "channels": "4/6"
+    }
+  ],
+  "alerts": [
+    {
+      "id": "AL-20260409-001",
+      "level": "红色",
+      "type": "第三方施工破坏",
+      "location": "燃气主干线A K12+430",
+      "distance": "12.43km",
+      "confidence": 97,
+      "status": "待派单",
+      "time": "10:26:18",
+      "suggestion": "立即通知燃气公司与属地巡检人员，到场核查开挖作业。"
+    },
+    {
+      "id": "AL-20260409-002",
+      "level": "橙色",
+      "type": "管道微小泄漏疑似",
+      "location": "供水输送线B K06+820",
+      "distance": "6.82km",
+      "confidence": 91,
+      "status": "处理中",
+      "time": "10:18:43",
+      "suggestion": "调取近30分钟声纹数据，安排压力复核与现场听漏。"
+    },
+    {
+      "id": "AL-20260409-003",
+      "level": "黄色",
+      "type": "桥梁微形变",
+      "location": "桥梁监测C P3墩柱",
+      "distance": "0.42km",
+      "confidence": 86,
+      "status": "已派单",
+      "time": "09:51:02",
+      "suggestion": "纳入24小时重点观察，复核车辆荷载影响。"
+    },
+    {
+      "id": "AL-20260409-004",
+      "level": "蓝色",
+      "type": "环境振动干扰",
+      "location": "隧道监测D 入口段",
+      "distance": "0.18km",
+      "confidence": 75,
+      "status": "已归档",
+      "time": "09:33:20",
+      "suggestion": "标注为施工车辆通行样本，回写误报库。"
+    }
+  ],
+  "monitorSeries": {
+    "risk": [
+      22,
+      24,
+      27,
+      31,
+      36,
+      42,
+      58,
+      64,
+      52,
+      48,
+      38,
+      34,
+      29,
+      26,
+      24,
+      21,
+      19,
+      18
+    ],
+    "temperature": [
+      26.2,
+      26.3,
+      26.4,
+      26.5,
+      26.6,
+      26.7,
+      27.1,
+      27.8,
+      28.0,
+      27.6,
+      27.2,
+      26.9,
+      26.7
+    ],
+    "strain": [
+      0.12,
+      0.13,
+      0.12,
+      0.15,
+      0.17,
+      0.19,
+      0.23,
+      0.29,
+      0.24,
+      0.21,
+      0.2,
+      0.18
+    ],
+    "vibration": [
+      18,
+      20,
+      23,
+      25,
+      29,
+      35,
+      49,
+      65,
+      57,
+      40,
+      34,
+      28,
+      24,
+      20
+    ]
+  }
+};
+const calibrationSummary = {
+  "total": 138,
+  "abnormal": 6,
+  "normal": 132,
+  "avgAbsError": 0.0833,
+  "maxAbsError": 0.6,
+  "boards": [
+    "207板",
+    "208板",
+    "210板",
+    "211板",
+    "212板"
+  ],
+  "categories": [
+    "交流电压",
+    "交流电流",
+    "直流电压",
+    "直流电流",
+    "端子电位"
+  ]
+};
+const calibrationCategoryStats = [
+  {
+    "name": "交流电压",
+    "count": 30,
+    "avgError": 0.0507,
+    "maxError": 0.188
+  },
+  {
+    "name": "交流电流",
+    "count": 29,
+    "avgError": 0.1777,
+    "maxError": 0.6
+  },
+  {
+    "name": "直流电压",
+    "count": 6,
+    "avgError": 0.004,
+    "maxError": 0.024
+  },
+  {
+    "name": "端子电位",
+    "count": 20,
+    "avgError": 0.0191,
+    "maxError": 0.057
+  }
+];
+const calibrationBoardStats = [
+  {
+    "name": "207板",
+    "count": 15,
+    "avgError": 0.0675,
+    "maxError": 0.367
+  },
+  {
+    "name": "208板",
+    "count": 16,
+    "avgError": 0.1124,
+    "maxError": 0.557
+  },
+  {
+    "name": "210板",
+    "count": 22,
+    "avgError": 0.0515,
+    "maxError": 0.496
+  },
+  {
+    "name": "211板",
+    "count": 16,
+    "avgError": 0.1134,
+    "maxError": 0.6
+  },
+  {
+    "name": "212板",
+    "count": 16,
+    "avgError": 0.0824,
+    "maxError": 0.593
+  }
+];
+const calibrationRecords = [
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "端子电位",
+    "测试点/参数": "镁阳极",
+    "目标参考值_原始": "-1.424V",
+    "目标值": -1.424,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.417V",
+    "万用表值": -1.417,
+    "万用表单位": "V",
+    "程序出_原始": "-1.420V",
+    "程序出值": -1.42,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.003,
+    "目标偏差": 0.004,
+    "绝对误差": 0.003
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "端子电位",
+    "测试点/参数": "管道",
+    "目标参考值_原始": "-0.680V",
+    "目标值": -0.68,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.331V",
+    "万用表值": -1.331,
+    "万用表单位": "V",
+    "程序出_原始": "-1.299V",
+    "程序出值": -1.299,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.032,
+    "目标偏差": -0.619,
+    "绝对误差": 0.032
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "端子电位",
+    "测试点/参数": "自然",
+    "目标参考值_原始": "-0.732V",
+    "目标值": -0.732,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.732V",
+    "万用表值": -0.732,
+    "万用表单位": "V",
+    "程序出_原始": "-0.711V",
+    "程序出值": -0.711,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.021,
+    "目标偏差": 0.021,
+    "绝对误差": 0.021
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "端子电位",
+    "测试点/参数": "极化",
+    "目标参考值_原始": "-0.586V",
+    "目标值": -0.586,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.565V",
+    "万用表值": -0.565,
+    "万用表单位": "V",
+    "程序出_原始": "-0.561V",
+    "程序出值": -0.561,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.004,
+    "目标偏差": 0.025,
+    "绝对误差": 0.004
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "50.0V",
+    "目标值": 50.0,
+    "目标单位": "V",
+    "万用表读数_原始": "49.908V",
+    "万用表值": 49.908,
+    "万用表单位": "V",
+    "程序出_原始": "49.884V",
+    "程序出值": 49.884,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.024,
+    "目标偏差": -0.116,
+    "绝对误差": 0.024
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "31.08V",
+    "目标值": 31.08,
+    "目标单位": "V",
+    "万用表读数_原始": "30.884V",
+    "万用表值": 30.884,
+    "万用表单位": "V",
+    "程序出_原始": "30.884V",
+    "程序出值": 30.884,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": -0.196,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "9.93V",
+    "目标值": 9.93,
+    "目标单位": "V",
+    "万用表读数_原始": "9.844V",
+    "万用表值": 9.844,
+    "万用表单位": "V",
+    "程序出_原始": "9.844V",
+    "程序出值": 9.844,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": -0.086,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "0V",
+    "目标值": 0.0,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.04V",
+    "万用表值": -0.04,
+    "万用表单位": "V",
+    "程序出_原始": "-0.04V",
+    "程序出值": -0.04,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": -0.04,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-20.07V",
+    "目标值": -20.07,
+    "目标单位": "V",
+    "万用表读数_原始": "-19.980V",
+    "万用表值": -19.98,
+    "万用表单位": "V",
+    "程序出_原始": "-19.980V",
+    "程序出值": -19.98,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": 0.09,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-40.08V",
+    "目标值": -40.08,
+    "目标单位": "V",
+    "万用表读数_原始": "-39.889V",
+    "万用表值": -39.889,
+    "万用表单位": "V",
+    "程序出_原始": "-39.889V",
+    "程序出值": -39.889,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": 0.191,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-18.92mA",
+    "目标值": -18.92,
+    "目标单位": "mA",
+    "万用表读数_原始": "-19.145mA",
+    "万用表值": -19.145,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-10.07mA",
+    "目标值": -10.07,
+    "目标单位": "mA",
+    "万用表读数_原始": "-10.167mA",
+    "万用表值": -10.167,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-3.93mA",
+    "目标值": -3.93,
+    "目标单位": "mA",
+    "万用表读数_原始": "-3.975mA",
+    "万用表值": -3.975,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "3.99mA",
+    "目标值": 3.99,
+    "目标单位": "mA",
+    "万用表读数_原始": "3.955mA",
+    "万用表值": 3.955,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "12.39mA",
+    "目标值": 12.39,
+    "目标单位": "mA",
+    "万用表读数_原始": "12.521mA",
+    "万用表值": 12.521,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "21.12mA",
+    "目标值": 21.12,
+    "目标单位": "mA",
+    "万用表读数_原始": "21.348mA",
+    "万用表值": 21.348,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.929V",
+    "万用表值": 1.929,
+    "万用表单位": "V",
+    "程序出_原始": "1.962V",
+    "程序出值": 1.962,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.033,
+    "目标偏差": null,
+    "绝对误差": 0.033
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.24V",
+    "万用表值": 10.24,
+    "万用表单位": "V",
+    "程序出_原始": "10.254V",
+    "程序出值": 10.254,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.014,
+    "目标偏差": null,
+    "绝对误差": 0.014
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "19.12V",
+    "万用表值": 19.12,
+    "万用表单位": "V",
+    "程序出_原始": "19.070V",
+    "程序出值": 19.07,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.05,
+    "目标偏差": null,
+    "绝对误差": 0.05
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "29.90V",
+    "万用表值": 29.9,
+    "万用表单位": "V",
+    "程序出_原始": "29.826V",
+    "程序出值": 29.826,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.074,
+    "目标偏差": null,
+    "绝对误差": 0.074
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.06V",
+    "万用表值": 40.06,
+    "万用表单位": "V",
+    "程序出_原始": "40.053V",
+    "程序出值": 40.053,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.007,
+    "目标偏差": null,
+    "绝对误差": 0.007
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "48.3V",
+    "万用表值": 48.3,
+    "万用表单位": "V",
+    "程序出_原始": "48.259V",
+    "程序出值": 48.259,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.041,
+    "目标偏差": null,
+    "绝对误差": 0.041
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.82mA",
+    "万用表值": 1.82,
+    "万用表单位": "mA",
+    "程序出_原始": "1.835mA",
+    "程序出值": 1.835,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.015,
+    "目标偏差": null,
+    "绝对误差": 0.015
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "9.88mA",
+    "万用表值": 9.88,
+    "万用表单位": "mA",
+    "程序出_原始": "9.932mA",
+    "程序出值": 9.932,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.052,
+    "目标偏差": null,
+    "绝对误差": 0.052
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.99mA",
+    "万用表值": 20.99,
+    "万用表单位": "mA",
+    "程序出_原始": "21.016mA",
+    "程序出值": 21.016,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.026,
+    "目标偏差": null,
+    "绝对误差": 0.026
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.44mA",
+    "万用表值": 30.44,
+    "万用表单位": "mA",
+    "程序出_原始": "30.521mA",
+    "程序出值": 30.521,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.081,
+    "目标偏差": null,
+    "绝对误差": 0.081
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "39.1mA",
+    "万用表值": 39.1,
+    "万用表单位": "mA",
+    "程序出_原始": "39.260mA",
+    "程序出值": 39.26,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.16,
+    "目标偏差": null,
+    "绝对误差": 0.16
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "210板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "51.7mA",
+    "万用表值": 51.7,
+    "万用表单位": "mA",
+    "程序出_原始": "52.196mA",
+    "程序出值": 52.196,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.496,
+    "目标偏差": null,
+    "绝对误差": 0.496
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "端子电位",
+    "测试点/参数": "镁阳极",
+    "目标参考值_原始": "-1.422V",
+    "目标值": -1.422,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.410V",
+    "万用表值": -1.41,
+    "万用表单位": "V",
+    "程序出_原始": "-1.392V",
+    "程序出值": -1.392,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.018,
+    "目标偏差": 0.03,
+    "绝对误差": 0.018
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "端子电位",
+    "测试点/参数": "管道",
+    "目标参考值_原始": "-0.664V",
+    "目标值": -0.664,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.323V",
+    "万用表值": -1.323,
+    "万用表单位": "V",
+    "程序出_原始": "-1.323V",
+    "程序出值": -1.323,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": -0.659,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "端子电位",
+    "测试点/参数": "自然",
+    "目标参考值_原始": "-0.731V",
+    "目标值": -0.731,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.732V",
+    "万用表值": -0.732,
+    "万用表单位": "V",
+    "程序出_原始": "-0.730V",
+    "程序出值": -0.73,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.002,
+    "目标偏差": 0.001,
+    "绝对误差": 0.002
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "端子电位",
+    "测试点/参数": "极化",
+    "目标参考值_原始": "-0.587V",
+    "目标值": -0.587,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.564V",
+    "万用表值": -0.564,
+    "万用表单位": "V",
+    "程序出_原始": "-0.559V",
+    "程序出值": -0.559,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.005,
+    "目标偏差": 0.028,
+    "绝对误差": 0.005
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "50.0V",
+    "目标值": 50.0,
+    "目标单位": "V",
+    "万用表读数_原始": "49.953V",
+    "万用表值": 49.953,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列（视为同值）",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "30.78V",
+    "目标值": 30.78,
+    "目标单位": "V",
+    "万用表读数_原始": "30.841V",
+    "万用表值": 30.841,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "10.63V",
+    "目标值": 10.63,
+    "目标单位": "V",
+    "万用表读数_原始": "10.567V",
+    "万用表值": 10.567,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "0.0V",
+    "目标值": 0.0,
+    "目标单位": "V",
+    "万用表读数_原始": "0.026V",
+    "万用表值": 0.026,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-20.51V",
+    "目标值": -20.51,
+    "目标单位": "V",
+    "万用表读数_原始": "-20.444V",
+    "万用表值": -20.444,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-40.36V",
+    "目标值": -40.36,
+    "目标单位": "V",
+    "万用表读数_原始": "-40.126V",
+    "万用表值": -40.126,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "+18.02mA",
+    "目标值": 18.02,
+    "目标单位": "mA",
+    "万用表读数_原始": "+19.383mA",
+    "万用表值": 19.383,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "旁边有划掉的旧数值",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "+10.15mA",
+    "目标值": 10.15,
+    "目标单位": "mA",
+    "万用表读数_原始": "+10.458mA",
+    "万用表值": 10.458,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "+1.13mA",
+    "目标值": 1.13,
+    "目标单位": "mA",
+    "万用表读数_原始": "+1.381mA",
+    "万用表值": 1.381,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-1.1mA",
+    "目标值": -1.1,
+    "目标单位": "mA",
+    "万用表读数_原始": "-0.884mA",
+    "万用表值": -0.884,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-10.21mA",
+    "目标值": -10.21,
+    "目标单位": "mA",
+    "万用表读数_原始": "-10.102mA",
+    "万用表值": -10.102,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "2.499V",
+    "万用表值": 2.499,
+    "万用表单位": "V",
+    "程序出_原始": "2.554V",
+    "程序出值": 2.554,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.055,
+    "目标偏差": null,
+    "绝对误差": 0.055
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.19V",
+    "万用表值": 10.19,
+    "万用表单位": "V",
+    "程序出_原始": "10.174V",
+    "程序出值": 10.174,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.016,
+    "目标偏差": null,
+    "绝对误差": 0.016
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.00V",
+    "万用表值": 20.0,
+    "万用表单位": "V",
+    "程序出_原始": "20.008V",
+    "程序出值": 20.008,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.008,
+    "目标偏差": null,
+    "绝对误差": 0.008
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.14V",
+    "万用表值": 30.14,
+    "万用表单位": "V",
+    "程序出_原始": "30.042V",
+    "程序出值": 30.042,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.098,
+    "目标偏差": null,
+    "绝对误差": 0.098
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "39.85V",
+    "万用表值": 39.85,
+    "万用表单位": "V",
+    "程序出_原始": "39.848V",
+    "程序出值": 39.848,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.002,
+    "目标偏差": null,
+    "绝对误差": 0.002
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "48.2V",
+    "万用表值": 48.2,
+    "万用表单位": "V",
+    "程序出_原始": "48.205V",
+    "程序出值": 48.205,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.005,
+    "目标偏差": null,
+    "绝对误差": 0.005
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.81mA",
+    "万用表值": 1.81,
+    "万用表单位": "mA",
+    "程序出_原始": "1.840mA",
+    "程序出值": 1.84,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.03,
+    "目标偏差": null,
+    "绝对误差": 0.03
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.83mA",
+    "万用表值": 10.83,
+    "万用表单位": "mA",
+    "程序出_原始": "10.841mA",
+    "程序出值": 10.841,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.011,
+    "目标偏差": null,
+    "绝对误差": 0.011
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.45mA",
+    "万用表值": 20.45,
+    "万用表单位": "mA",
+    "程序出_原始": "20.484mA",
+    "程序出值": 20.484,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.034,
+    "目标偏差": null,
+    "绝对误差": 0.034
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.71mA",
+    "万用表值": 30.71,
+    "万用表单位": "mA",
+    "程序出_原始": "30.822mA",
+    "程序出值": 30.822,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.112,
+    "目标偏差": null,
+    "绝对误差": 0.112
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.7mA",
+    "万用表值": 40.7,
+    "万用表单位": "mA",
+    "程序出_原始": "41.03mA",
+    "程序出值": 41.03,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.33,
+    "目标偏差": null,
+    "绝对误差": 0.33
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "212板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "51.2mA",
+    "万用表值": 51.2,
+    "万用表单位": "mA",
+    "程序出_原始": "51.793mA",
+    "程序出值": 51.793,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.593,
+    "目标偏差": null,
+    "绝对误差": 0.593
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "端子电位",
+    "测试点/参数": "镁阳极",
+    "目标参考值_原始": "-1.423V",
+    "目标值": -1.423,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.414V",
+    "万用表值": -1.414,
+    "万用表单位": "V",
+    "程序出_原始": "-1.405V",
+    "程序出值": -1.405,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.009,
+    "目标偏差": 0.018,
+    "绝对误差": 0.009
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "端子电位",
+    "测试点/参数": "管道",
+    "目标参考值_原始": "-0.672V",
+    "目标值": -0.672,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.326V",
+    "万用表值": -1.326,
+    "万用表单位": "V",
+    "程序出_原始": "-1.308V",
+    "程序出值": -1.308,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.018,
+    "目标偏差": -0.636,
+    "绝对误差": 0.018
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "端子电位",
+    "测试点/参数": "自然",
+    "目标参考值_原始": "-0.733V",
+    "目标值": -0.733,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.732V",
+    "万用表值": -0.732,
+    "万用表单位": "V",
+    "程序出_原始": "-0.695V",
+    "程序出值": -0.695,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.037,
+    "目标偏差": 0.038,
+    "绝对误差": 0.037
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "端子电位",
+    "测试点/参数": "极化",
+    "目标参考值_原始": "-0.587V",
+    "目标值": -0.587,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.565V",
+    "万用表值": -0.565,
+    "万用表单位": "V",
+    "程序出_原始": "-0.594V",
+    "程序出值": -0.594,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.029,
+    "目标偏差": -0.007,
+    "绝对误差": 0.029
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "50.0V",
+    "目标值": 50.0,
+    "目标单位": "V",
+    "万用表读数_原始": "50.203V",
+    "万用表值": 50.203,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "30.08V",
+    "目标值": 30.08,
+    "目标单位": "V",
+    "万用表读数_原始": "30.052V",
+    "万用表值": 30.052,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "10.26V",
+    "目标值": 10.26,
+    "目标单位": "V",
+    "万用表读数_原始": "10.298V",
+    "万用表值": 10.298,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "0V",
+    "目标值": 0.0,
+    "目标单位": "V",
+    "万用表读数_原始": "0.041V",
+    "万用表值": 0.041,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-18.97V",
+    "目标值": -18.97,
+    "目标单位": "V",
+    "万用表读数_原始": "-18.933V",
+    "万用表值": -18.933,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-40.33V",
+    "目标值": -40.33,
+    "目标单位": "V",
+    "万用表读数_原始": "-40.238V",
+    "万用表值": -40.238,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-16.64mA",
+    "目标值": -16.64,
+    "目标单位": "mA",
+    "万用表读数_原始": "-16.761mA",
+    "万用表值": -16.761,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-8.51mA",
+    "目标值": -8.51,
+    "目标单位": "mA",
+    "万用表读数_原始": "-8.512mA",
+    "万用表值": -8.512,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-1.70mA",
+    "目标值": -1.7,
+    "目标单位": "mA",
+    "万用表读数_原始": "-1.673mA",
+    "万用表值": -1.673,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "1.70mA",
+    "目标值": 1.7,
+    "目标单位": "mA",
+    "万用表读数_原始": "1.802mA",
+    "万用表值": 1.802,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "10.63mA",
+    "目标值": 10.63,
+    "目标单位": "mA",
+    "万用表读数_原始": "10.813mA",
+    "万用表值": 10.813,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "19.95mA",
+    "目标值": 19.95,
+    "目标单位": "mA",
+    "万用表读数_原始": "19.887mA",
+    "万用表值": 19.887,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.523V",
+    "万用表值": 1.523,
+    "万用表单位": "V",
+    "程序出_原始": "1.571V",
+    "程序出值": 1.571,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.048,
+    "目标偏差": null,
+    "绝对误差": 0.048
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.11V",
+    "万用表值": 10.11,
+    "万用表单位": "V",
+    "程序出_原始": "10.160V",
+    "程序出值": 10.16,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.05,
+    "目标偏差": null,
+    "绝对误差": 0.05
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.22V",
+    "万用表值": 20.22,
+    "万用表单位": "V",
+    "程序出_原始": "20.279V",
+    "程序出值": 20.279,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.059,
+    "目标偏差": null,
+    "绝对误差": 0.059
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.20V",
+    "万用表值": 30.2,
+    "万用表单位": "V",
+    "程序出_原始": "30.223V",
+    "程序出值": 30.223,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.023,
+    "目标偏差": null,
+    "绝对误差": 0.023
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.07V",
+    "万用表值": 40.07,
+    "万用表单位": "V",
+    "程序出_原始": "40.258V",
+    "程序出值": 40.258,
+    "程序出单位": "V",
+    "备注": "原数据有涂改划线",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.188,
+    "目标偏差": null,
+    "绝对误差": 0.188
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "48.4V",
+    "万用表值": 48.4,
+    "万用表单位": "V",
+    "程序出_原始": "48.541V",
+    "程序出值": 48.541,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.141,
+    "目标偏差": null,
+    "绝对误差": 0.141
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.82mA",
+    "万用表值": 1.82,
+    "万用表单位": "mA",
+    "程序出_原始": "1.837mA",
+    "程序出值": 1.837,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.017,
+    "目标偏差": null,
+    "绝对误差": 0.017
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.15mA",
+    "万用表值": 10.15,
+    "万用表单位": "mA",
+    "程序出_原始": "10.175mA",
+    "程序出值": 10.175,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.025,
+    "目标偏差": null,
+    "绝对误差": 0.025
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "19.48mA",
+    "万用表值": 19.48,
+    "万用表单位": "mA",
+    "程序出_原始": "19.557mA",
+    "程序出值": 19.557,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.077,
+    "目标偏差": null,
+    "绝对误差": 0.077
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.16mA",
+    "万用表值": 30.16,
+    "万用表单位": "mA",
+    "程序出_原始": "30.357mA",
+    "程序出值": 30.357,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.197,
+    "目标偏差": null,
+    "绝对误差": 0.197
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "39.40mA",
+    "万用表值": 39.4,
+    "万用表单位": "mA",
+    "程序出_原始": "39.697mA",
+    "程序出值": 39.697,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.297,
+    "目标偏差": null,
+    "绝对误差": 0.297
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "211板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "50.5mA",
+    "万用表值": 50.5,
+    "万用表单位": "mA",
+    "程序出_原始": "51.1mA",
+    "程序出值": 51.1,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.6,
+    "目标偏差": null,
+    "绝对误差": 0.6
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "端子电位",
+    "测试点/参数": "镁阳极",
+    "目标参考值_原始": "-1.427V",
+    "目标值": -1.427,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.412V",
+    "万用表值": -1.412,
+    "万用表单位": "V",
+    "程序出_原始": "-1.389V",
+    "程序出值": -1.389,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.023,
+    "目标偏差": 0.038,
+    "绝对误差": 0.023
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "端子电位",
+    "测试点/参数": "管道",
+    "目标参考值_原始": "-0.695V",
+    "目标值": -0.695,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.327V",
+    "万用表值": -1.327,
+    "万用表单位": "V",
+    "程序出_原始": "-1.271V",
+    "程序出值": -1.271,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.056,
+    "目标偏差": -0.576,
+    "绝对误差": 0.056
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "端子电位",
+    "测试点/参数": "自然",
+    "目标参考值_原始": "-0.733V",
+    "目标值": -0.733,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.732V",
+    "万用表值": -0.732,
+    "万用表单位": "V",
+    "程序出_原始": "-0.724V",
+    "程序出值": -0.724,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.008,
+    "目标偏差": 0.009,
+    "绝对误差": 0.008
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "端子电位",
+    "测试点/参数": "极化",
+    "目标参考值_原始": "-0.585V",
+    "目标值": -0.585,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.561V",
+    "万用表值": -0.561,
+    "万用表单位": "V",
+    "程序出_原始": "-0.542V",
+    "程序出值": -0.542,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.019,
+    "目标偏差": 0.043,
+    "绝对误差": 0.019
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "50.0V",
+    "目标值": 50.0,
+    "目标单位": "V",
+    "万用表读数_原始": "50.102V",
+    "万用表值": 50.102,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "划掉了50.278V并重写，读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "30.90V",
+    "目标值": 30.9,
+    "目标单位": "V",
+    "万用表读数_原始": "31.002V",
+    "万用表值": 31.002,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "0V",
+    "目标值": 0.0,
+    "目标单位": "V",
+    "万用表读数_原始": "0.087V",
+    "万用表值": 0.087,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-10.22V",
+    "目标值": -10.22,
+    "目标单位": "V",
+    "万用表读数_原始": "-10.185V",
+    "万用表值": -10.185,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-21.34V",
+    "目标值": -21.34,
+    "目标单位": "V",
+    "万用表读数_原始": "-21.213V",
+    "万用表值": -21.213,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-40.23V",
+    "目标值": -40.23,
+    "目标单位": "V",
+    "万用表读数_原始": "-40.070V",
+    "万用表值": -40.07,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-19.42mA",
+    "目标值": -19.42,
+    "目标单位": "mA",
+    "万用表读数_原始": "-19.579mA",
+    "万用表值": -19.579,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-10.15mA",
+    "目标值": -10.15,
+    "目标单位": "mA",
+    "万用表读数_原始": "-10.121mA",
+    "万用表值": -10.121,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "结尾单位mA压线",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-4.87mA",
+    "目标值": -4.87,
+    "目标单位": "mA",
+    "万用表读数_原始": "-4.906mA",
+    "万用表值": -4.906,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "4.73mA",
+    "目标值": 4.73,
+    "目标单位": "mA",
+    "万用表读数_原始": "4.891mA",
+    "万用表值": 4.891,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "10.19mA",
+    "目标值": 10.19,
+    "目标单位": "mA",
+    "万用表读数_原始": "10.383mA",
+    "万用表值": 10.383,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "19.56mA",
+    "目标值": 19.56,
+    "目标单位": "mA",
+    "万用表读数_原始": "19.903mA",
+    "万用表值": 19.903,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.995V",
+    "万用表值": 1.995,
+    "万用表单位": "V",
+    "程序出_原始": "2.040V",
+    "程序出值": 2.04,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.045,
+    "目标偏差": null,
+    "绝对误差": 0.045
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.15V",
+    "万用表值": 10.15,
+    "万用表单位": "V",
+    "程序出_原始": "10.162V",
+    "程序出值": 10.162,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.012,
+    "目标偏差": null,
+    "绝对误差": 0.012
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "19.71V",
+    "万用表值": 19.71,
+    "万用表单位": "V",
+    "程序出_原始": "19.763V",
+    "程序出值": 19.763,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.053,
+    "目标偏差": null,
+    "绝对误差": 0.053
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.25V",
+    "万用表值": 30.25,
+    "万用表单位": "V",
+    "程序出_原始": "30.322V",
+    "程序出值": 30.322,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.072,
+    "目标偏差": null,
+    "绝对误差": 0.072
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.11V",
+    "万用表值": 40.11,
+    "万用表单位": "V",
+    "程序出_原始": "40.189V",
+    "程序出值": 40.189,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.079,
+    "目标偏差": null,
+    "绝对误差": 0.079
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "47.5V",
+    "万用表值": 47.5,
+    "万用表单位": "V",
+    "程序出_原始": "47.583V",
+    "程序出值": 47.583,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.083,
+    "目标偏差": null,
+    "绝对误差": 0.083
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.84mA",
+    "万用表值": 1.84,
+    "万用表单位": "mA",
+    "程序出_原始": "1.857mA",
+    "程序出值": 1.857,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.017,
+    "目标偏差": null,
+    "绝对误差": 0.017
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.31mA",
+    "万用表值": 10.31,
+    "万用表单位": "mA",
+    "程序出_原始": "10.306mA",
+    "程序出值": 10.306,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.004,
+    "目标偏差": null,
+    "绝对误差": 0.004
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "21.94mA",
+    "万用表值": 21.94,
+    "万用表单位": "mA",
+    "程序出_原始": "22.067mA",
+    "程序出值": 22.067,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.127,
+    "目标偏差": null,
+    "绝对误差": 0.127
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "32.20mA",
+    "万用表值": 32.2,
+    "万用表单位": "mA",
+    "程序出_原始": "32.371mA",
+    "程序出值": 32.371,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.171,
+    "目标偏差": null,
+    "绝对误差": 0.171
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.7mA",
+    "万用表值": 40.7,
+    "万用表单位": "mA",
+    "程序出_原始": "41.173mA",
+    "程序出值": 41.173,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.473,
+    "目标偏差": null,
+    "绝对误差": 0.473
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "208板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "53.7mA",
+    "万用表值": 53.7,
+    "万用表单位": "mA",
+    "程序出_原始": "54.257mA",
+    "程序出值": 54.257,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.557,
+    "目标偏差": null,
+    "绝对误差": 0.557
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "端子电位",
+    "测试点/参数": "镁阳极",
+    "目标参考值_原始": "-1.414V",
+    "目标值": -1.414,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.424V",
+    "万用表值": -1.424,
+    "万用表单位": "V",
+    "程序出_原始": "-1.367V",
+    "程序出值": -1.367,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.057,
+    "目标偏差": 0.047,
+    "绝对误差": 0.057
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "端子电位",
+    "测试点/参数": "管道",
+    "目标参考值_原始": "-0.851V",
+    "目标值": -0.851,
+    "目标单位": "V",
+    "万用表读数_原始": "-1.320V",
+    "万用表值": -1.32,
+    "万用表单位": "V",
+    "程序出_原始": "-1.350V",
+    "程序出值": -1.35,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.03,
+    "目标偏差": -0.499,
+    "绝对误差": 0.03
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "端子电位",
+    "测试点/参数": "自然",
+    "目标参考值_原始": "-0.732V",
+    "目标值": -0.732,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.732V",
+    "万用表值": -0.732,
+    "万用表单位": "V",
+    "程序出_原始": "-0.721V",
+    "程序出值": -0.721,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.011,
+    "目标偏差": 0.011,
+    "绝对误差": 0.011
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "端子电位",
+    "测试点/参数": "极化",
+    "目标参考值_原始": "-0.585V",
+    "目标值": -0.585,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.549V",
+    "万用表值": -0.549,
+    "万用表单位": "V",
+    "程序出_原始": "-0.549V",
+    "程序出值": -0.549,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.0,
+    "目标偏差": 0.036,
+    "绝对误差": 0.0
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "50.0V",
+    "目标值": 50.0,
+    "目标单位": "V",
+    "万用表读数_原始": "49.883V",
+    "万用表值": 49.883,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "40.1V",
+    "目标值": 40.1,
+    "目标单位": "V",
+    "万用表读数_原始": "39.962V",
+    "万用表值": 39.962,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "10.09V",
+    "目标值": 10.09,
+    "目标单位": "V",
+    "万用表读数_原始": "9.968V",
+    "万用表值": 9.968,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "0V",
+    "目标值": 0.0,
+    "目标单位": "V",
+    "万用表读数_原始": "-0.121V",
+    "万用表值": -0.121,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-19.65V",
+    "目标值": -19.65,
+    "目标单位": "V",
+    "万用表读数_原始": "-19.672V",
+    "万用表值": -19.672,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电压",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-29.57V",
+    "目标值": -29.57,
+    "目标单位": "V",
+    "万用表读数_原始": "-29.550V",
+    "万用表值": -29.55,
+    "万用表单位": "V",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "读数跨列",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-19.69mA",
+    "目标值": -19.69,
+    "目标单位": "mA",
+    "万用表读数_原始": "-19.528mA",
+    "万用表值": -19.528,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-10.36mA",
+    "目标值": -10.36,
+    "目标单位": "mA",
+    "万用表读数_原始": "-10.214mA",
+    "万用表值": -10.214,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "-3.00mA",
+    "目标值": -3.0,
+    "目标单位": "mA",
+    "万用表读数_原始": "-2.608mA",
+    "万用表值": -2.608,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "3.11mA",
+    "目标值": 3.11,
+    "目标单位": "mA",
+    "万用表读数_原始": "3.440mA",
+    "万用表值": 3.44,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "9.92mA",
+    "目标值": 9.92,
+    "目标单位": "mA",
+    "万用表读数_原始": "10.271mA",
+    "万用表值": 10.271,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "直流电流",
+    "测试点/参数": "校准点",
+    "目标参考值_原始": "18.10mA",
+    "目标值": 18.1,
+    "目标单位": "mA",
+    "万用表读数_原始": "18.575mA",
+    "万用表值": 18.575,
+    "万用表单位": "mA",
+    "程序出_原始": "",
+    "程序出值": null,
+    "程序出单位": "",
+    "备注": "",
+    "异常标记": "是",
+    "异常说明": "偶尔出现直流电流测不出问题，需重启才能正常测。",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": null,
+    "目标偏差": null,
+    "绝对误差": null
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "2.10V",
+    "万用表值": 2.1,
+    "万用表单位": "V",
+    "程序出_原始": "2.126V",
+    "程序出值": 2.126,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.026,
+    "目标偏差": null,
+    "绝对误差": 0.026
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.30V",
+    "万用表值": 10.3,
+    "万用表单位": "V",
+    "程序出_原始": "10.305V",
+    "程序出值": 10.305,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.005,
+    "目标偏差": null,
+    "绝对误差": 0.005
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.23V",
+    "万用表值": 20.23,
+    "万用表单位": "V",
+    "程序出_原始": "20.225V",
+    "程序出值": 20.225,
+    "程序出单位": "V",
+    "备注": "程序出有涂改",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.005,
+    "目标偏差": null,
+    "绝对误差": 0.005
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.11V",
+    "万用表值": 30.11,
+    "万用表单位": "V",
+    "程序出_原始": "30.046V",
+    "程序出值": 30.046,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.064,
+    "目标偏差": null,
+    "绝对误差": 0.064
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "40.22V",
+    "万用表值": 40.22,
+    "万用表单位": "V",
+    "程序出_原始": "40.282V",
+    "程序出值": 40.282,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.062,
+    "目标偏差": null,
+    "绝对误差": 0.062
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电压",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "48.2V",
+    "万用表值": 48.2,
+    "万用表单位": "V",
+    "程序出_原始": "48.098V",
+    "程序出值": 48.098,
+    "程序出单位": "V",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": -0.102,
+    "目标偏差": null,
+    "绝对误差": 0.102
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "1.82mA",
+    "万用表值": 1.82,
+    "万用表单位": "mA",
+    "程序出_原始": "1.838mA",
+    "程序出值": 1.838,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.018,
+    "目标偏差": null,
+    "绝对误差": 0.018
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "10.26mA",
+    "万用表值": 10.26,
+    "万用表单位": "mA",
+    "程序出_原始": "10.267mA",
+    "程序出值": 10.267,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.007,
+    "目标偏差": null,
+    "绝对误差": 0.007
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "20.10mA",
+    "万用表值": 20.1,
+    "万用表单位": "mA",
+    "程序出_原始": "20.198mA",
+    "程序出值": 20.198,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.098,
+    "目标偏差": null,
+    "绝对误差": 0.098
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "30.89mA",
+    "万用表值": 30.89,
+    "万用表单位": "mA",
+    "程序出_原始": "31.050mA",
+    "程序出值": 31.05,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.16,
+    "目标偏差": null,
+    "绝对误差": 0.16
+  },
+  {
+    "测试日期": "2026-04-09",
+    "主板编号": "207板",
+    "测试类别": "交流电流",
+    "测试点/参数": "联调点",
+    "目标参考值_原始": "",
+    "目标值": null,
+    "目标单位": "",
+    "万用表读数_原始": "53.7mA",
+    "万用表值": 53.7,
+    "万用表单位": "mA",
+    "程序出_原始": "54.067mA",
+    "程序出值": 54.067,
+    "程序出单位": "mA",
+    "备注": "",
+    "异常标记": "否",
+    "异常说明": "",
+    "数据标签": "阴极保护设备测试;电压/电流校准;硬件联调记录;万用表与程序读数对比;传感器精度验证",
+    "程序误差": 0.367,
+    "目标偏差": null,
+    "绝对误差": 0.367
+  }
+];
+
+  </script>
+  <script>
+const navItems = [
+  { id: 'overview', title: '总览驾驶舱', icon: '⌂' },
+  { id: 'gis', title: 'GIS数字孪生', icon: '◎' },
+  { id: 'monitor', title: '实时监测', icon: '↯' },
+  { id: 'alerts', title: 'AI预警中心', icon: '!' },
+  { id: 'ml', title: 'AI模型中心', icon: 'μ' },
+  { id: 'devices', title: '设备与光纤', icon: '▣' },
+  { id: 'plans', title: '订阅服务', icon: '￥' },
+  { id: 'calibration', title: '硬件校准', icon: '∑' },
+  { id: 'cases', title: '项目案例', icon: '◆' },
+  { id: 'reports', title: '报表中心', icon: '▤' },
+  { id: 'settings', title: '系统设置', icon: '⚙' },
+];
+
+const state = {
+  view: 'overview',
+  alertFilter: '全部',
+  calibrationBoard: '全部',
+  calibrationCategory: '全部',
+  calibrationKeyword: '',
+  globalKeyword: '',
+  backendConnected: false,
+  realtimeRows: [],
+  realtimeSamples: [],
+  selectedPlan: null,
+  demoTick: 0,
+  mlLogs: [],
+  mlLastState: null,
+};
+
+const el = (sel) => document.querySelector(sel);
+const view = el('#view');
+const pageTitle = el('#pageTitle');
+const nav = el('#nav');
+const fmt = new Intl.NumberFormat('zh-CN');
+
+async function boot() {
+  renderNav();
+  // 商业展示前端默认使用内置运行数据，不依赖真实硬件或后端服务。
+  startDemoDataEngine();
+  renderView('overview');
+  tickClock();
+  setInterval(tickClock, 1000);
+  el('#globalSearch').addEventListener('input', (e) => {
+    state.globalKeyword = e.target.value.trim();
+    if (state.view === 'calibration') renderCalibration();
+    if (state.view === 'alerts') renderAlerts();
+  });
+  el('#exportBtn').addEventListener('click', exportCurrentReport);
+}
+
+function renderNav() {
+  nav.innerHTML = navItems.map(item => `
+    <button data-view="${item.id}" class="${item.id === state.view ? 'active' : ''}">
+      <span class="ico">${item.icon}</span><span class="txt">${item.title}</span>
+    </button>`).join('');
+  nav.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => renderView(btn.dataset.view)));
+}
+
+function renderView(id) {
+  state.view = id;
+  const item = navItems.find(n => n.id === id);
+  pageTitle.textContent = item.title;
+  renderNav();
+  const map = {
+    overview: renderOverview,
+    gis: renderGIS,
+    monitor: renderMonitor,
+    alerts: renderAlerts,
+    ml: renderMLCenter,
+    devices: renderDevices,
+    plans: renderPlans,
+    calibration: renderCalibration,
+    cases: renderCases,
+    reports: renderReports,
+    settings: renderSettings,
+  };
+  map[id]();
+  bindPlanActions();
+  mountLiveNumbers();
+}
+
+function tickClock() {
+  const now = new Date();
+  el('#clock').textContent = now.toLocaleString('zh-CN', { hour12: false });
+}
+
+function kpiCards(items) {
+  return `<div class="kpi-row">${items.map(x => `
+    <div class="kpi-card">
+      <div class="kpi-name">${x.name}</div>
+      <div class="kpi-value" data-live-value="${escapeAttr(x.value)}">${x.value}</div>
+      <div class="kpi-desc">${x.desc}</div>
+    </div>
+  `).join('')}</div>`;
+}
+
+function renderOverview() {
+  const kpis = platformData.techIndicators;
+  view.innerHTML = `
+    ${kpiCards(kpis)}
+    <div class="grid cols-2">
+      <section class="panel map-wrap">
+        <div class="panel-title">
+          <div><h3>一屏观全域 · 光纤感知网络</h3><p>${platformData.slogan}</p></div>
+          <span class="badge green">在线：8条通道 / 25km</span>
+        </div>
+        ${el('#mapTemplate').innerHTML}
+        <div class="map-tip" id="mapTip">点击地图点位查看监测对象。红色点为当前最高风险事件。</div>
+      </section>
+      <section class="panel">
+        <div class="panel-title">
+          <div><h3>实时风险预警</h3><p>AI声纹识别 + 多物理量融合判别</p></div>
+          <span class="badge red">4 条</span>
+        </div>
+        ${renderAlertList(platformData.alerts.slice(0, 4), true)}
+      </section>
+    </div>
+
+    <div class="business-mini-title">
+      <div><h3>订阅服务与商业闭环</h3><p>硬件建设、SaaS订阅、私有化部署三类服务统一入口</p></div>
+      <span class="badge green">核心营收模型</span>
+    </div>
+    <div class="pricing-grid" style="margin-top:18px">
+      ${businessModelCards(true)}
+    </div>
+    ${renderPlanModal()}
+    <div class="grid cols-3" style="margin-top:18px">
+      <section class="panel">
+        <div class="panel-title"><div><h3>风险指数趋势</h3><p>近18个采样周期综合风险</p></div></div>
+        ${lineChart(platformData.monitorSeries.risk, { suffix: '', color: 'brand' })}
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>事件类型分布</h3><p>今日事件按识别类型统计</p></div></div>
+        ${barChart([
+          ['第三方施工', 17], ['泄漏疑似', 6], ['桥隧形变', 5], ['温度异常', 3], ['环境干扰', 9]
+        ])}
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>硬件校准概况</h3><p>接入上传的2026-04-09校准数据</p></div></div>
+        <div class="grid cols-2">
+          ${miniMetric('校准记录', `${calibrationSummary.total}条`, '数据集记录总量')}
+          ${miniMetric('异常标记', `${calibrationSummary.abnormal}条`, '需复核记录')}
+          ${miniMetric('平均绝对误差', `${calibrationSummary.avgAbsError}`, '程序读数-万用表')}
+          ${miniMetric('最大绝对误差', `${calibrationSummary.maxAbsError}`, '出现在交流电流')}
+        </div>
+      </section>
+    </div>`;
+  bindMapTips();
+  bindPlanActions();
+}
+
+function bindMapTips() {
+  document.querySelectorAll('.station, .event').forEach(node => {
+    node.style.cursor = 'pointer';
+    node.addEventListener('click', () => {
+      const tip = el('#mapTip');
+      if (tip) tip.textContent = node.dataset.name || '监测点位';
+    });
+  });
+}
+
+function renderGIS() {
+  view.innerHTML = `
+    <div class="grid cols-2">
+      <section class="panel map-wrap">
+        <div class="panel-title">
+          <div><h3>GIS可视化数字孪生</h3><p>管网、桥梁、隧道、解调仪、风险点位统一呈现</p></div>
+          <span class="badge green">B/S轻量化访问</span>
+        </div>
+        ${el('#mapTemplate').innerHTML}
+        <div class="map-tip" id="mapTip">当前图层：燃气主干线A、供水输送线B、桥梁C、隧道D。</div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>图层控制</h3><p>模拟政企用户常用操作</p></div></div>
+        <div class="form-grid">
+          ${toggleItem('燃气管线', true)}
+          ${toggleItem('供水管线', true)}
+          ${toggleItem('桥梁结构', true)}
+          ${toggleItem('隧道衬砌', true)}
+          ${toggleItem('风险热力图', true)}
+          ${toggleItem('应急联动站', true)}
+        </div>
+        <div class="report-block" style="margin-top:14px">
+          <h4>当前选中路线：燃气主干线A</h4>
+          <p>总监测长度 24.6km，当前风险最高点 K12+430，事件类型为第三方施工破坏，AI置信度97%。建议立即派单给属地巡检人员，并同步通知燃气公司。</p>
+        </div>
+        <div class="panel-title"><div><h3>设施健康热力</h3><p>红色越高表示风险越集中</p></div></div>
+        ${barChart([['K0-K5', 18], ['K5-K10', 32], ['K10-K15', 86], ['K15-K20', 44], ['K20-K25', 23]])}
+      </section>
+    </div>`;
+  bindMapTips();
+}
+
+function renderMonitor() {
+  const rows = state.realtimeRows.length ? state.realtimeRows : [
+    ['燃气主干线A', '振动', '64 dB', 'K12+430', '红色', '2秒前'],
+    ['供水输送线B', '声学', '41 dB', 'K06+820', '橙色', '5秒前'],
+    ['桥梁监测C', '应变', '0.08 mm', 'P3墩柱', '黄色', '12秒前'],
+    ['隧道监测D', '温度', '38.6℃', '入口段', '蓝色', '18秒前'],
+    ['燃气支线A2', '温度', '26.8℃', 'K03+110', '正常', '20秒前'],
+  ];
+  view.innerHTML = `
+    <div class="grid cols-4">
+      ${miniMetric('实时采样频率', '80MHz+', 'AD转换精度≥13位')}
+      ${miniMetric('数据存储周期', '36个月+', '支持历史回溯')}
+      ${miniMetric('多端推送', 'Web/短信/微信', '分级预警触达')}
+      ${miniMetric('在线通道', '22/24', '2条巡检中')}
+    </div>
+    <div class="grid cols-2" style="margin-top:18px">
+      <section class="panel"><div class="panel-title"><div><h3>振动信号</h3><p>外破施工、车辆碾压、敲击扰动识别</p></div></div>${lineChart(platformData.monitorSeries.vibration)}</section>
+      <section class="panel"><div class="panel-title"><div><h3>温度曲线</h3><p>隧道火灾和管道异常温升监测</p></div></div>${lineChart(platformData.monitorSeries.temperature, { suffix: '℃' })}</section>
+      <section class="panel"><div class="panel-title"><div><h3>应变曲线</h3><p>桥梁、隧道、管道结构健康状态</p></div></div>${lineChart(platformData.monitorSeries.strain, { suffix: 'mm' })}</section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>实时数据流</h3><p>后端数据库/解调仪上传的标准化数据</p></div><span class="badge green">自动刷新</span></div>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>对象</th><th>参数</th><th>数值</th><th>位置</th><th>等级</th><th>更新时间</th></tr></thead><tbody>${rows.map(r => `<tr>${r.map((c,i)=>`<td>${i===4 ? levelBadge(c) : c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+      </section>
+    </div>`;
+}
+
+function renderAlerts() {
+  const levels = ['全部', '红色', '橙色', '黄色', '蓝色'];
+  let alerts = platformData.alerts;
+  if (state.alertFilter !== '全部') alerts = alerts.filter(a => a.level === state.alertFilter);
+  const kw = (state.globalKeyword || '').toLowerCase();
+  if (kw) alerts = alerts.filter(a => JSON.stringify(a).toLowerCase().includes(kw));
+  view.innerHTML = `
+    <section class="panel">
+      <div class="panel-title">
+        <div><h3>AI智能识别与分级预警</h3><p>红橙黄蓝分级，支持派单、归档、误报回写样本库</p></div>
+        <button class="primary-btn" id="dispatchAll">一键生成处置单</button>
+      </div>
+      <div class="tabs">${levels.map(x => `<button class="tab ${x===state.alertFilter?'active':''}" data-level="${x}">${x}</button>`).join('')}</div>
+      ${renderAlertList(alerts, false)}
+    </section>`;
+  document.querySelectorAll('.tab').forEach(btn => btn.addEventListener('click', () => { state.alertFilter = btn.dataset.level; renderAlerts(); }));
+  document.querySelectorAll('[data-action="dispatch"]').forEach(btn => btn.addEventListener('click', () => toast('已生成处置单，并同步到应急联动端。')));
+  document.querySelectorAll('[data-action="archive"]').forEach(btn => btn.addEventListener('click', () => toast('已归档，并回写模型训练样本库。')));
+  el('#dispatchAll').addEventListener('click', () => toast('当前筛选预警已批量生成处置单。'));
+}
+
+function renderAlertList(alerts, compact) {
+  if (!alerts.length) return '<div class="report-block"><p>当前筛选条件下暂无预警。</p></div>';
+  return `<div class="alert-list">${alerts.map(a => `
+    <div class="alert-item">
+      <div class="alert-top">
+        <div><h4>${a.type}</h4><div class="alert-meta">${a.location} · ${a.time} · ${a.id}</div></div>
+        ${levelBadge(a.level)}
+      </div>
+      <div class="alert-meta">AI置信度 ${a.confidence}% · 状态：${a.status}</div>
+      <div class="progress" style="margin:8px 0 10px"><span style="width:${a.confidence}%"></span></div>
+      <div class="alert-meta">处置建议：${a.suggestion}</div>
+      ${compact ? '' : `<div style="display:flex;gap:8px;margin-top:12px"><button class="small-btn" data-action="dispatch">派单</button><button class="small-btn" data-action="archive">归档/回写</button><button class="small-btn" onclick="window.print()">打印</button></div>`}
+    </div>`).join('')}</div>`;
+}
+
+
+function renderMLCenter() {
+  const s = currentMLState();
+  const latency = 16 + Math.round(s.risk / 9 + slowWave(Date.now()/1000, 83) * 3);
+  const drift = Math.max(0.04, Math.min(0.29, 0.12 + slowWave(Date.now()/1000, 91) * 0.045 + (s.risk > 70 ? 0.035 : 0)));
+  const sampleCount = 18432 + Math.floor(((Date.now() - (window.__gmBootTime || Date.now())) / 1000) * 0.42) + Math.round(s.risk * 2.7);
+  const feedbackCount = 1260 + Math.floor(((Date.now() - (window.__gmBootTime || Date.now())) / 1000) * 0.035);
+  const eventName = s.eventLabel;
+  view.innerHTML = `
+    <div class="ml-hero" style="margin-bottom:18px">
+      <section class="ml-hero-main">
+        <div class="panel-title" style="margin-bottom:0">
+          <div>
+            <h3>AI模型实时运行态</h3>
+            <p>展示从光纤解调仪数据进入、窗口特征提取、事件分类、风险拟合到边缘终端离线缓存的完整推理链路。</p>
+          </div>
+          <span class="badge green demo-chip"><span class="dot ok"></span>模型推理中</span>
+        </div>
+        <div class="ml-live-row">
+          <div class="ml-live-stat"><span>当前模型版本</span><strong>GM-AI v2.4.1</strong></div>
+          <div class="ml-live-stat"><span>端侧推理延迟</span><strong>${latency} ms</strong></div>
+          <div class="ml-live-stat"><span>训练样本池</span><strong>${fmt.format(sampleCount)}</strong></div>
+          <div class="ml-live-stat"><span>漂移指数</span><strong>${drift.toFixed(3)}</strong></div>
+        </div>
+      </section>
+      <section class="ml-model-card">
+        <h4>当前窗口样本</h4>
+        <p>5秒滑动窗口，1秒步长；终端先完成本地特征提取，云端同步接收风险摘要。</p>
+        <div class="ml-model-meta">
+          <div><span>设备 / 通道</span><b>${s.device_id} · CH-${s.channel}</b></div>
+          <div><span>监测对象</span><b>${s.route}</b></div>
+          <div><span>沿光纤位置</span><b>${s.location}</b></div>
+          <div><span>识别结果</span><b>${eventName} · ${s.level}</b></div>
+          <div><span>风险评分</span><b>${s.risk.toFixed(1)} / 100</b></div>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel" style="margin-bottom:18px">
+      <div class="panel-title"><div><h3>实时机器学习推理链路</h3><p>按真实工程链路拆分：数据清洗、校准修正、窗口特征、分类概率、风险拟合、边缘缓存。</p></div><span class="badge blue">5s Window / 1s Stride</span></div>
+      <div class="ml-pipeline">
+        ${mlStep('01','光纤数据接入', `${s.temperature_c.toFixed(2)}℃ · ${s.vibration_db.toFixed(1)}dB`, true)}
+        ${mlStep('02','校准误差修正', `device_conf=${s.deviceConfidence.toFixed(2)}`, true)}
+        ${mlStep('03','窗口特征提取', `${s.featureCount}维特征`, true)}
+        ${mlStep('04','事件分类模型', `maxP=${Math.max(...Object.values(s.probs)).toFixed(2)}`, true)}
+        ${mlStep('05','风险拟合模型', `risk=${s.risk.toFixed(1)}`, true)}
+        ${mlStep('06','终端离线缓存', `${s.cacheCount}条待同步`, s.cacheCount > 0)}
+      </div>
+    </section>
+
+    <div class="grid cols-2" style="margin-bottom:18px">
+      <section class="panel">
+        <div class="panel-title"><div><h3>事件分类概率</h3><p>LightGBM / XGBoost表格特征模型，多类别概率输出。</p></div>${levelBadge(s.level)}</div>
+        <div class="prob-list">
+          ${Object.entries(s.probs).map(([name,val]) => `<div class="prob-item"><div class="prob-top"><span>${name}</span><b>${Math.round(val*100)}%</b></div><div class="progress"><span style="width:${Math.round(val*100)}%"></span></div></div>`).join('')}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>特征贡献度</h3><p>用于解释当前预警为什么被判为该类型，便于答辩时说明模型不是黑箱。</p></div><span class="badge green">可解释AI</span></div>
+        <div class="feature-bars">
+          ${s.features.map(f => `<div class="feature-row"><span>${f.name}</span><div class="feature-track"><div class="feature-fill" style="width:${f.value}%"></div></div><b>${f.value}%</b></div>`).join('')}
+        </div>
+      </section>
+    </div>
+
+    <div class="grid cols-2" style="margin-bottom:18px">
+      <section class="panel">
+        <div class="panel-title"><div><h3>边缘终端模型状态</h3><p>云端统一模型版本，终端本地推理；网络异常时仍可离线预警并缓存。</p></div><span class="badge green">边云协同</span></div>
+        <div class="ml-terminal-grid">
+          ${edgeTerminals(s).map(t => `<div class="ml-terminal"><div class="device-head"><div><h4>${t.name}</h4><p>${t.desc}</p></div>${t.badge}</div><div class="metric-line"><div class="metric"><span>延迟</span><strong>${t.latency}ms</strong></div><div class="metric"><span>缓存</span><strong>${t.cache}条</strong></div></div></div>`).join('')}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>训练数据回流</h3><p>真实校准数据、仿真工况、规则伪标签和人工反馈共同构成初始训练闭环。</p></div><span class="badge yellow">持续学习</span></div>
+        <div class="grid cols-2">
+          ${miniMetric('真实校准样本', '138条', '主板/电压/电流/端子电位')}
+          ${miniMetric('仿真工况样本', fmt.format(sampleCount - 138), '泄漏、施工、形变、温度异常')}
+          ${miniMetric('人工反馈标签', fmt.format(feedbackCount), '派单、归档、误报回写')}
+          ${miniMetric('今日新增窗口', fmt.format(428 + Math.floor(s.risk*3)), '边缘终端摘要样本')}
+        </div>
+        <div class="ml-data-tags"><span>real_calibration</span><span>simulated_leakage</span><span>simulated_construction</span><span>manual_verified</span><span>edge_cache</span></div>
+      </section>
+    </div>
+
+    <div class="grid cols-2">
+      <section class="panel">
+        <div class="panel-title"><div><h3>模型评估快照</h3><p>演示模型以关键风险召回率优先，降低漏报风险。</p></div><span class="badge blue">验证集</span></div>
+        <div class="grid cols-4" style="margin-bottom:14px">
+          ${miniMetric('准确率', `${(93.4 + slowWave(Date.now()/1000,101)*0.8).toFixed(1)}%`, '多类别整体识别')}
+          ${miniMetric('关键召回', `${(96.1 + slowWave(Date.now()/1000,102)*0.6).toFixed(1)}%`, '泄漏/施工/形变')}
+          ${miniMetric('误报率', `${(4.6 + slowWave(Date.now()/1000,103)*0.4).toFixed(1)}%`, '人工回写后下降')}
+          ${miniMetric('MAE', `${(3.8 + slowWave(Date.now()/1000,104)*0.3).toFixed(2)}`, '风险分数误差')}
+        </div>
+        <div class="ml-matrix">
+          <div class="head">预测\\真实</div><div class="head">正常</div><div class="head">施工</div><div class="head">泄漏</div><div class="head">形变</div>
+          <div class="head">正常</div><div class="good">96</div><div class="warn">2</div><div class="warn">1</div><div class="warn">1</div>
+          <div class="head">施工</div><div class="warn">3</div><div class="good">94</div><div class="warn">2</div><div class="bad">0</div>
+          <div class="head">泄漏</div><div class="warn">1</div><div class="warn">2</div><div class="good">97</div><div class="bad">0</div>
+          <div class="head">形变</div><div class="warn">2</div><div class="bad">0</div><div class="warn">1</div><div class="good">95</div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>实时推理日志</h3><p>模拟WebSocket/边缘终端上报日志，增强真实运行感。</p></div><span class="badge green">streaming</span></div>
+        <div class="ml-log">
+          ${s.logs.map(line => `<div class="ml-log-line"><span>${line.time}</span> ${line.msg}</div>`).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+  mountLiveNumbers();
+}
+
+function mlStep(no, title, desc, running) {
+  return `<div class="ml-step ${running ? 'running' : ''}"><b>${no}</b><strong>${title}</strong><p>${desc}</p></div>`;
+}
+
+function currentMLState() {
+  const sample = state.realtimeSamples[0] || { route:'燃气主干线A', device_id:'DAS-GM-001', distance_m:12430, temperature_c:28.8, vibration_db:43.6, acoustic_db:38.2, strain_mm:0.164, event_type:'振动', level:'橙色', location:'K12+430' };
+  const risk = riskScore(sample);
+  const eventLabel = eventLabelFromSample(sample, risk);
+  const probs = eventProbabilities(sample, risk, eventLabel);
+  const channel = 1 + (Math.abs(hashText(sample.device_id + sample.route)) % 8);
+  const cacheCount = sample.device_id === 'DAS-GM-004' ? 6 + Math.round(Math.max(0, slowWave(Date.now()/1000, 76)) * 8) : Math.round(Math.max(0, slowWave(Date.now()/1000, 75)) * 3);
+  const deviceConfidence = Math.max(0.86, Math.min(0.99, 0.95 - cacheCount * 0.006 + slowWave(Date.now()/1000, 81) * 0.012));
+  const features = featureContribs(sample, eventLabel, risk, deviceConfidence);
+  const logs = buildMLLogs(sample, risk, eventLabel, probs, cacheCount);
+  return { ...sample, risk, eventLabel, probs, channel, cacheCount, deviceConfidence, features, logs, featureCount: 38 };
+}
+
+function eventLabelFromSample(sample, risk) {
+  if (sample.event_type === '振动') return risk >= 58 ? '第三方施工扰动' : '环境振动干扰';
+  if (sample.event_type === '声学') return risk >= 56 ? '管道泄漏疑似' : '声学波动关注';
+  if (sample.event_type === '应变') return risk >= 52 ? '结构微形变' : '应变趋势关注';
+  if (sample.event_type === '温度') return risk >= 50 ? '温度异常' : '温度波动关注';
+  return risk >= 64 ? '复合异常' : '正常波动';
+}
+
+function eventProbabilities(sample, risk, label) {
+  const base = {
+    '正常状态': Math.max(0.04, 0.38 - risk / 260),
+    '第三方施工扰动': 0.10 + Math.max(0, sample.vibration_db - 34) / 85,
+    '管道泄漏疑似': 0.10 + Math.max(0, sample.acoustic_db - 33) / 90,
+    '结构微形变': 0.08 + Math.max(0, sample.strain_mm - 0.13) * 4.5,
+    '温度异常': 0.07 + Math.max(0, sample.temperature_c - 30) / 95,
+  };
+  if (label.includes('施工')) base['第三方施工扰动'] += 0.28;
+  if (label.includes('泄漏')) base['管道泄漏疑似'] += 0.30;
+  if (label.includes('形变')) base['结构微形变'] += 0.25;
+  if (label.includes('温度')) base['温度异常'] += 0.25;
+  const sum = Object.values(base).reduce((a,b)=>a+b,0);
+  const out = {};
+  Object.entries(base).forEach(([k,v]) => out[k] = Math.max(0.02, Math.min(0.98, v/sum)));
+  return out;
+}
+
+function featureContribs(sample, label, risk, conf) {
+  const acoustic = Math.round(Math.min(96, Math.max(18, (sample.acoustic_db - 20) * 1.65 + (label.includes('泄漏') ? 20 : 0))));
+  const vibration = Math.round(Math.min(96, Math.max(18, (sample.vibration_db - 18) * 1.55 + (label.includes('施工') ? 22 : 0))));
+  const strain = Math.round(Math.min(94, Math.max(14, sample.strain_mm * 390 + (label.includes('形变') ? 22 : 0))));
+  const temp = Math.round(Math.min(92, Math.max(12, (sample.temperature_c - 22) * 2.2 + (label.includes('温度') ? 24 : 0))));
+  const space = Math.round(Math.min(88, Math.max(18, risk * 0.62 + slowWave(Date.now()/1000, 111) * 8)));
+  const device = Math.round(conf * 100);
+  return [
+    {name:'振动能量', value:vibration},
+    {name:'声学持续性', value:acoustic},
+    {name:'应变趋势', value:strain},
+    {name:'温升速率', value:temp},
+    {name:'空间集中度', value:space},
+    {name:'设备可信度', value:device},
+  ].sort((a,b)=>b.value-a.value);
+}
+
+function edgeTerminals(s) {
+  const now = Date.now()/1000;
+  return [
+    { name:'EDGE-GM-01', desc:'燃气主干线A · 本地推理正常', latency: 18 + Math.round(slowWave(now,121)*3), cache: Math.round(Math.max(0, slowWave(now,122))*2), badge:'<span class="badge green">在线</span>' },
+    { name:'EDGE-GM-02', desc:'供水输送线B · 云端同步正常', latency: 21 + Math.round(slowWave(now,123)*4), cache: Math.round(Math.max(0, slowWave(now,124))*3), badge:'<span class="badge green">在线</span>' },
+    { name:'EDGE-GM-03', desc:'桥梁监测C · 本地基线自适应', latency: 17 + Math.round(slowWave(now,125)*3), cache: Math.round(Math.max(0, slowWave(now,126))*2), badge:'<span class="badge blue">自适应</span>' },
+    { name:'EDGE-GM-04', desc:'隧道监测D · 弱网缓存上传', latency: 28 + Math.round(slowWave(now,127)*6), cache: s.cacheCount, badge:'<span class="badge yellow">弱网</span>' },
+  ];
+}
+
+function buildMLLogs(sample, risk, eventLabel, probs, cacheCount) {
+  const maxProb = Math.max(...Object.values(probs));
+  const t = new Date();
+  const lines = [
+    `recv sample ${sample.device_id} ${sample.route} ${sample.location || ''}`,
+    `calibration corrected: temp=${sample.temperature_c.toFixed(2)} vib=${sample.vibration_db.toFixed(1)} acoustic=${sample.acoustic_db.toFixed(1)}`,
+    `window feature vector generated: dim=38 stride=1s`,
+    `predict class=${eventLabel} probability=${maxProb.toFixed(3)}`,
+    `risk regressor output=${risk.toFixed(2)} level=${levelFromRisk(risk)}`,
+    `edge cache=${cacheCount} sync=ready audit_log=written`,
+  ];
+  return lines.map((msg,i)=>({ time: new Date(t.getTime() - (lines.length-i)*1170).toLocaleTimeString('zh-CN',{hour12:false}), msg }));
+}
+
+function renderDevices() {
+  view.innerHTML = `
+    <div class="grid cols-4">
+      ${miniMetric('解调仪', '4台', '3台在线 / 1台巡检')}
+      ${miniMetric('光纤通道', '22/24', '通道在线率91.7%')}
+      ${miniMetric('覆盖里程', '41.86km', '燃气/供水/桥梁/隧道')}
+      ${miniMetric('平均健康度', '94%', '硬件运行状态')}
+    </div>
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-title"><div><h3>设备与光纤资产管理</h3><p>解调仪、通道、传感阵列、路由与健康度统一管理</p></div><button class="primary-btn" onclick="toast('已模拟新增设备入库。')">新增设备</button></div>
+      <div class="device-grid">
+        ${platformData.deviceList.map(d => `
+          <div class="device-card">
+            <div class="device-head"><div><h4>${d.name}</h4><p>${d.id} · ${d.route}</p></div>${d.status==='在线'?'<span class="badge green">在线</span>':'<span class="badge yellow">巡检</span>'}</div>
+            <div class="metric-line">
+              <div class="metric"><span>监测距离</span><strong data-live-value="${escapeAttr(d.distance)}">${d.distance}</strong></div>
+              <div class="metric"><span>通道</span><strong data-live-value="${escapeAttr(d.channels)}">${d.channels}</strong></div>
+              <div class="metric"><span>机柜温度</span><strong data-live-value="${escapeAttr(d.temp)}">${d.temp}</strong></div>
+            </div>
+            <div style="margin-top:14px"><div class="alert-meta">健康度 <span data-live-value="${escapeAttr(String(d.health)+'%')}">${d.health}%</span></div><div class="progress"><span style="width:${d.health}%"></span></div></div>
+          </div>`).join('')}
+      </div>
+    </section>`;
+}
+
+
+function subscriptionPlans() {
+  return [
+    {
+      key: '感知基础设施',
+      plan: 'hardware',
+      title: '基础硬件建设',
+      subtitle: '一次性投入，低门槛接入',
+      rows: [['设备标价', '35万/台'], ['管网综合', '5-8万/公里']],
+      featured: false,
+      detail: '适用于新建管线、桥隧、地下管廊等项目的初始布设，包含解调仪、光纤接入、通道配置和现场联调。'
+    },
+    {
+      key: 'SaaS订阅服务',
+      plan: 'saas',
+      title: 'SaaS 订阅服务',
+      subtitle: '按年付费，持续升级',
+      rows: [['基础版', '3万元/年/百公里'], ['专业版', '8万元/年/百公里'], ['旗舰版', '20万元/年/项目']],
+      featured: true,
+      detail: '平台核心收入来源，覆盖实时监测、AI预警、GIS数字孪生、报表中心、移动端访问和模型持续升级。'
+    },
+    {
+      key: '私有化部署',
+      plan: 'security',
+      title: '数据安全与增值',
+      subtitle: '针对政企客户定制化',
+      rows: [['私有化部署', '30-100万元'], ['年度安全运维', '10%-15%']],
+      featured: false,
+      detail: '面向政府、能源集团和涉密项目，支持本地化部署、国密通道、权限审计、二次开发和数据不出域。'
+    },
+  ];
+}
+
+function businessModelCards(compact = false) {
+  const plans = subscriptionPlans();
+  return plans.map(p => `
+    <section class="pulse-pricing-card ${p.featured ? 'featured' : ''}" data-plan-card="${p.plan}" onclick="openPlanModal('${p.plan}')">
+      ${p.featured ? '<div class="pulse-pricing-badge">核心营收模型</div>' : ''}
+      <h3>${p.title}</h3>
+      <p>${p.subtitle}</p>
+      <ul class="pulse-pricing-list">
+        ${p.rows.map(r => `<li><span>${r[0]}</span><strong>${r[1]}</strong></li>`).join('')}
+      </ul>
+      ${compact ? '' : `<div class="alert-meta" style="margin-top:18px;line-height:1.65">${p.detail}</div><button class="primary-btn plan-action" data-plan="${p.plan}" style="margin-top:18px;width:100%">配置方案</button>`}
+    </section>`).join('');
+}
+
+function renderPlans() {
+  view.innerHTML = `
+    <section class="panel pricing-shell">
+      <div class="pricing-title">
+        <h3>三级盈利生态</h3>
+        <p>基础硬件建设 + SaaS订阅服务 + 数据安全增值，形成标准化采购、持续订阅和安全运维闭环</p>
+      </div>
+      <div class="subscription-stats">
+        <div class="subscription-stat"><span>演示测算客户数</span><strong data-live-value="28家">28家</strong><p>区县燃气、供水、桥隧、管廊等客户池</p></div>
+        <div class="subscription-stat"><span>年度订阅收入</span><strong data-live-value="246万元">246万元</strong><p>SaaS基础版、专业版、旗舰版叠加</p></div>
+        <div class="subscription-stat"><span>硬件建设合同额</span><strong data-live-value="875万元">875万元</strong><p>解调仪、光纤接入与现场施工</p></div>
+        <div class="subscription-stat"><span>私有化项目储备</span><strong data-live-value="6项">6项</strong><p>政企客户安全部署与二次开发</p></div>
+      </div>
+      <div class="pricing-grid">${businessModelCards(false)}</div>
+      <div class="pulse-lead-panel">
+        <div>
+          <h4>订阅服务配置入口</h4>
+          <p>点击上方任一服务卡片，可直接弹出方案配置窗口；下方也提供完整客户意向表单，路演时可以展示从产品报价到客户转化的商业闭环。</p>
+        </div>
+        <button class="primary-btn" onclick="openPlanModal('saas')">配置SaaS订阅方案</button>
+      </div>
+    </section>
+
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-title"><div><h3>订阅版本对比</h3><p>面向不同客户规模，提供从轻量订阅到私有化部署的完整服务梯度</p></div><span class="badge green">可复制到商业计划书</span></div>
+      <div class="table-wrap" style="max-height:none"><table class="subscribe-compare">
+        <thead><tr><th>服务版本</th><th>目标客户</th><th>核心功能</th><th>收费方式</th><th>适用场景</th></tr></thead>
+        <tbody>
+          <tr><td><strong>基础版</strong></td><td>区县级管线单位</td><td>实时监测、基础预警、设备台账、日报导出</td><td>3万元/年/百公里</td><td>中小规模燃气、供水管线</td></tr>
+          <tr><td><strong>专业版</strong></td><td>城市生命线运营单位</td><td>AI分级预警、GIS数字孪生、报表中心、移动端访问</td><td>8万元/年/百公里</td><td>多线路、多部门协同管理</td></tr>
+          <tr><td><strong>旗舰版</strong></td><td>大型园区/市政平台</td><td>多场景接入、边云协同、模型迭代、应急联动</td><td>20万元/年/项目</td><td>综合管廊、桥隧、燃气供水一体化</td></tr>
+          <tr><td><strong>私有化部署</strong></td><td>政府/能源集团</td><td>本地部署、国密加密、权限审计、二次开发接口</td><td>30-100万元/项目</td><td>涉密数据、本地安全合规场景</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <div class="lead-form-shell">
+      <section class="lead-card">
+        <h4>客户意向表单</h4>
+        <p>用于路演展示“从平台监测能力到商业转化”的闭环。表单不会真实提交到外网，只在本地生成方案摘要，保证演示稳定。</p>
+        ${renderLeadForm()}
+      </section>
+      <section class="lead-card">
+        <h4>方案测算摘要</h4>
+        <p>根据监测里程、设备数量和服务版本自动估算，展示SaaS订阅收入和硬件建设收入的组合。</p>
+        <div class="quote-summary" id="inlineQuoteSummary">
+          <div class="quote-summary-item"><span>推荐版本</span><strong>专业版 SaaS</strong></div>
+          <div class="quote-summary-item"><span>预计年度服务费</span><strong data-live-value="9.6万元">9.6万元</strong></div>
+          <div class="quote-summary-item"><span>硬件基础建设</span><strong data-live-value="140万元">140万元</strong></div>
+          <div class="quote-summary-item"><span>建议部署方式</span><strong>云端SaaS + 边缘终端</strong></div>
+        </div>
+      </section>
+    </div>
+    ${renderPlanModal()}`;
+  setTimeout(() => { bindLeadForm(); updateInlineLeadEstimate(); bindPlanActions(); mountLiveNumbers(); }, 0);
+}
+
+function renderLeadForm() {
+  return `<div class="lead-form-grid" id="leadForm">
+    <div class="form-item"><label>意向产品</label><select id="leadProduct"><option>SaaS专业版（8万/年/百公里）</option><option>基础硬件建设</option><option>SaaS基础版（3万/年/百公里）</option><option>SaaS旗舰版（20万/年/项目）</option><option>私有化部署 + 安全审计</option><option>二次开发授权 / SDK</option></select></div>
+    <div class="form-item"><label>单位或机构</label><input id="leadOrg" value="某市城市生命线运营中心" /></div>
+    <div class="form-item"><label>监测对象</label><select id="leadScene"><option>燃气管网</option><option>供水管道</option><option>桥梁结构</option><option>隧道衬砌</option><option>地下综合管廊</option><option>多场景综合接入</option></select></div>
+    <div class="form-item"><label>预计监测里程（公里）</label><input id="leadKm" value="120" /></div>
+    <div class="form-item"><label>解调仪数量（台）</label><input id="leadDevices" value="4" /></div>
+    <div class="form-item"><label>部署方式</label><select id="leadDeploy"><option>云端SaaS + 边缘终端</option><option>本地化部署</option><option>专属私有云</option><option>混合部署</option></select></div>
+    <div class="form-item full"><label>需求备注</label><textarea id="leadNote">希望接入实时监测、AI分级预警、GIS数字孪生和报表中心，后续支持移动端查看。</textarea></div>
+    <div class="form-item full" style="display:flex;gap:10px;flex-wrap:wrap"><button class="primary-btn" id="leadGenerate" type="button">生成方案摘要</button><button class="ghost-btn" id="leadSubmit" type="button">提交演示表单</button></div>
+  </div>`;
+}
+
+function bindLeadForm() {
+  const ids = ['leadProduct','leadOrg','leadScene','leadKm','leadDevices','leadDeploy','leadNote'];
+  ids.forEach(id => { const node = document.getElementById(id); if (node) node.addEventListener('input', updateInlineLeadEstimate); });
+  const gen = document.getElementById('leadGenerate');
+  if (gen) gen.addEventListener('click', downloadLeadSummary);
+  const submit = document.getElementById('leadSubmit');
+  if (submit) submit.addEventListener('click', () => toast('客户意向表单已记录到本地演示线索池。'));
+}
+
+function leadEstimate() {
+  const product = document.getElementById('leadProduct')?.value || 'SaaS专业版（8万/年/百公里）';
+  const km = Math.max(1, Number(document.getElementById('leadKm')?.value || 120));
+  const devices = Math.max(1, Number(document.getElementById('leadDevices')?.value || 4));
+  let service = 8 * km / 100;
+  let version = '专业版 SaaS';
+  if (product.includes('基础版')) { service = 3 * km / 100; version = '基础版 SaaS'; }
+  if (product.includes('旗舰版')) { service = 20; version = '旗舰版 SaaS'; }
+  if (product.includes('私有化')) { service = 65; version = '私有化部署'; }
+  if (product.includes('硬件')) { service = 0; version = '基础硬件建设'; }
+  const hardware = devices * 35;
+  return { product, km, devices, service, hardware, version, deploy: document.getElementById('leadDeploy')?.value || '云端SaaS + 边缘终端' };
+}
+
+function updateInlineLeadEstimate() {
+  const q = leadEstimate();
+  const box = document.getElementById('inlineQuoteSummary');
+  if (!box) return;
+  box.innerHTML = `
+    <div class="quote-summary-item"><span>推荐版本</span><strong>${q.version}</strong></div>
+    <div class="quote-summary-item"><span>预计年度/部署服务费</span><strong data-live-value="${q.service.toFixed(1)}万元">${q.service.toFixed(1)}万元</strong></div>
+    <div class="quote-summary-item"><span>硬件基础建设</span><strong data-live-value="${q.hardware.toFixed(1)}万元">${q.hardware.toFixed(1)}万元</strong></div>
+    <div class="quote-summary-item"><span>建议部署方式</span><strong>${q.deploy}</strong></div>`;
+  mountLiveNumbers();
+}
+
+function downloadLeadSummary() {
+  const q = leadEstimate();
+  const org = document.getElementById('leadOrg')?.value || '未填写';
+  const scene = document.getElementById('leadScene')?.value || '未填写';
+  const note = document.getElementById('leadNote')?.value || '';
+  const text = `光脉智联客户意向方案摘要\n\n单位/机构：${org}\n监测场景：${scene}\n意向产品：${q.product}\n监测里程：${q.km} 公里\n解调仪数量：${q.devices} 台\n部署方式：${q.deploy}\n预计年度/部署服务费：${q.service.toFixed(1)} 万元\n硬件基础建设：${q.hardware.toFixed(1)} 万元\n\n需求备注：${note}\n\n推荐服务内容：实时监测、AI分级预警、GIS数字孪生、边缘终端离线推理、报表中心、权限管理与安全审计。`;
+  downloadText('光脉智联_客户意向方案摘要.txt', text);
+  toast('客户意向方案摘要已生成。');
+}
+
+function openPlanModal(plan = 'saas') {
+  state.selectedPlan = plan;
+  const modal = document.querySelector('#planModal');
+  if (!modal) return;
+  modal.hidden = false;
+  const planType = document.querySelector('#planType');
+  if (planType) {
+    if (plan === 'saas') planType.value = 'pro';
+    if (plan === 'hardware') planType.value = 'basic';
+    if (plan === 'security') planType.value = 'private';
+  }
+  updatePlanEstimate();
+}
+
+function renderPlanModal() {
+  return `<div class="modal-mask" id="planModal" hidden>
+    <div class="modal-card">
+      <div class="modal-head"><div><h3 id="modalPlanTitle">订阅服务配置</h3><p>按监测里程、设备数量和服务版本生成采购摘要</p></div><button class="small-btn" id="planClose">关闭</button></div>
+      <div class="form-grid" id="planForm">
+        <div class="form-item"><label>服务类型</label><select id="planType"><option value="basic">基础版 3万元/年/百公里</option><option value="pro">专业版 8万元/年/百公里</option><option value="ultimate">旗舰版 20万元/年/项目</option><option value="private">私有化部署 30-100万元</option></select></div>
+        <div class="form-item"><label>监测里程（公里）</label><input id="planKm" value="120" /></div>
+        <div class="form-item"><label>解调仪数量（台）</label><input id="planDevices" value="4" /></div>
+        <div class="form-item"><label>部署方式</label><select id="deployMode"><option>云端SaaS + 边缘终端</option><option>本地化部署</option><option>专属私有云</option><option>混合部署</option></select></div>
+      </div>
+      <div class="quote-box" id="quoteBox">预计年度服务费：9.6 万元；硬件基础建设：140 万元。</div>
+      <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap"><button class="primary-btn" id="generateQuote">生成采购清单</button><button class="ghost-btn" id="submitPlan">提交方案需求</button></div>
+    </div>
+  </div>`;
+}
+
+function bindPlanActions() {
+  document.querySelectorAll('.plan-action').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); openPlanModal(btn.dataset.plan); }));
+  const close = document.querySelector('#planClose');
+  if (close && !close.__bound) { close.__bound = true; close.addEventListener('click', closePlanModal); }
+  const form = document.querySelector('#planForm');
+  if (form && !form.__bound) { form.__bound = true; form.addEventListener('input', updatePlanEstimate); }
+  const gen = document.querySelector('#generateQuote');
+  if (gen && !gen.__bound) { gen.__bound = true; gen.addEventListener('click', generatePlanQuote); }
+  const submit = document.querySelector('#submitPlan');
+  if (submit && !submit.__bound) { submit.__bound = true; submit.addEventListener('click', () => toast('服务方案需求已提交，客户经理将跟进配置清单。')); }
+  const modal = document.querySelector('#planModal');
+  if (modal && !modal.__bound) { modal.__bound = true; modal.addEventListener('click', (e) => { if (e.target === modal) closePlanModal(); }); }
+}
+
+function closePlanModal() {
+  const modal = document.querySelector('#planModal');
+  if (modal) modal.hidden = true;
+}
+
+function planEstimate() {
+  const type = document.querySelector('#planType')?.value || 'basic';
+  const km = Math.max(1, Number(document.querySelector('#planKm')?.value || 0));
+  const devices = Math.max(1, Number(document.querySelector('#planDevices')?.value || 0));
+  const hardware = devices * 35;
+  let service = 3 * km / 100;
+  let label = '基础版';
+  if (type === 'pro') { service = 8 * km / 100; label = '专业版'; }
+  if (type === 'ultimate') { service = 20; label = '旗舰版'; }
+  if (type === 'private') { service = 65; label = '私有化部署'; }
+  return { type, label, km, devices, hardware, service };
+}
+
+function updatePlanEstimate() {
+  const q = planEstimate();
+  const box = document.querySelector('#quoteBox');
+  if (!box) return;
+  box.textContent = `当前选择：${q.label}；预计年度/部署服务费：${q.service.toFixed(1)} 万元；硬件基础建设：${q.hardware.toFixed(1)} 万元；监测里程：${q.km} 公里。`;
+}
+
+function generatePlanQuote() {
+  const q = planEstimate();
+  const text = `光脉智联服务配置清单\n\n服务类型：${q.label}\n监测里程：${q.km} 公里\n解调仪数量：${q.devices} 台\n硬件基础建设：${q.hardware.toFixed(1)} 万元\n年度/部署服务费：${q.service.toFixed(1)} 万元\n\n服务内容：实时监测、AI分级预警、GIS数字孪生、边缘终端离线推理、报表中心、移动端访问、权限管理与安全审计。`;
+  downloadText('光脉智联_服务配置清单.txt', text);
+  toast('采购清单已生成。');
+}
+
+function renderCalibration() {
+  const boards = ['全部', ...calibrationSummary.boards];
+  const cats = ['全部', ...calibrationSummary.categories];
+  const kw = (state.calibrationKeyword || state.globalKeyword || '').toLowerCase();
+  let rows = calibrationRecords.slice();
+  if (state.calibrationBoard !== '全部') rows = rows.filter(r => r['主板编号'] === state.calibrationBoard);
+  if (state.calibrationCategory !== '全部') rows = rows.filter(r => r['测试类别'] === state.calibrationCategory);
+  if (kw) rows = rows.filter(r => JSON.stringify(r).toLowerCase().includes(kw));
+  view.innerHTML = `
+    <div class="grid cols-4">
+      ${miniMetric('校准记录', `${calibrationSummary.total}条`, '来自上传CSV')}
+      ${miniMetric('异常标记', `${calibrationSummary.abnormal}条`, '建议复核')}
+      ${miniMetric('平均绝对误差', calibrationSummary.avgAbsError, '程序读数 - 万用表')}
+      ${miniMetric('最大绝对误差', calibrationSummary.maxAbsError, '交流电流联调点')}
+    </div>
+    <div class="grid cols-2" style="margin-top:18px">
+      <section class="panel"><div class="panel-title"><div><h3>按测试类别统计误差</h3><p>用于定位交流电流/电压等校准薄弱项</p></div></div>${barChart(calibrationCategoryStats.map(x=>[x.name, x.maxError]), 0.6)}</section>
+      <section class="panel"><div class="panel-title"><div><h3>按主板编号统计误差</h3><p>最大绝对误差对比</p></div></div>${barChart(calibrationBoardStats.map(x=>[x.name, x.maxError]), 0.6)}</section>
+    </div>
+    <section class="panel" style="margin-top:18px">
+      <div class="panel-title"><div><h3>硬件测试校准数据台账</h3><p>支持筛选、搜索、导出；异常与误差自动高亮</p></div><button class="primary-btn" id="downloadCsv">下载CSV</button></div>
+      <div class="table-tools">
+        <input id="calKw" placeholder="搜索主板/类别/参数/异常说明" value="${escapeAttr(state.calibrationKeyword)}" />
+        <select id="boardSel">${boards.map(x=>`<option ${x===state.calibrationBoard?'selected':''}>${x}</option>`).join('')}</select>
+        <select id="catSel">${cats.map(x=>`<option ${x===state.calibrationCategory?'selected':''}>${x}</option>`).join('')}</select>
+        <span class="badge">当前 ${rows.length} 条</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>日期</th><th>主板</th><th>类别</th><th>参数</th><th>目标值</th><th>万用表</th><th>程序出</th><th>绝对误差</th><th>异常</th><th>说明</th></tr></thead>
+          <tbody>${rows.slice(0, 300).map(r => `
+            <tr>
+              <td>${r['测试日期'] || ''}</td><td>${r['主板编号'] || ''}</td><td>${r['测试类别'] || ''}</td><td>${r['测试点/参数'] || ''}</td>
+              <td>${num(r['目标值'])} ${r['目标单位'] || ''}</td><td>${num(r['万用表值'])} ${r['万用表单位'] || ''}</td><td>${num(r['程序出值'])} ${r['程序出单位'] || ''}</td>
+              <td>${errorBadge(r['绝对误差'])}</td><td>${r['异常标记']==='是'?'<span class="badge red">是</span>':'<span class="badge green">否</span>'}</td><td>${r['异常说明'] || '-'}</td>
+            </tr>`).join('')}</tbody>
+        </table>
+      </div>
+    </section>`;
+  el('#calKw').addEventListener('input', e => { state.calibrationKeyword = e.target.value.trim(); renderCalibration(); });
+  el('#boardSel').addEventListener('change', e => { state.calibrationBoard = e.target.value; renderCalibration(); });
+  el('#catSel').addEventListener('change', e => { state.calibrationCategory = e.target.value; renderCalibration(); });
+  el('#downloadCsv').addEventListener('click', () => downloadText('calibration_filtered.csv', rowsToCsv(rows)));
+}
+
+function renderCases() {
+  view.innerHTML = `
+    <section class="panel">
+      <div class="panel-title"><div><h3>落地应用与实战案例</h3><p>按“背景—配置—效果”组织，证明技术已被工程场景验证</p></div></div>
+      <div class="case-grid">
+        ${platformData.cases.map(c => `
+          <div class="case-card">
+            <span class="badge green">${c.status}</span>
+            <h4>${c.title}</h4>
+            <p><b>场景：</b>${c.scene}</p>
+            <p><b>规模：</b>${c.length}</p>
+            <p><b>效果：</b>${c.result}</p>
+          </div>`).join('')}
+      </div>
+    </section>`;
+}
+
+function renderReports() {
+  view.innerHTML = `
+    <section class="panel">
+      <div class="panel-title"><div><h3>平台运营报表</h3><p>支持在线打印、归档与业务导出</p></div><button class="primary-btn" onclick="window.print()">打印/导出</button></div>
+      <div class="report-block">
+        <h4>一、今日运行摘要</h4>
+        <p>平台当前接入4台分布式光纤解调仪，覆盖燃气、供水、桥梁、隧道4类场景，在线通道22/24。今日共识别预警4条，其中红色1条、橙色1条、黄色1条、蓝色1条。系统按“感知—分析—预警—处置—归档”流程闭环。</p>
+      </div>
+      <div class="report-block">
+        <h4>二、关键指标</h4>
+        <ul>
+          <li>单套设备最大探测距离：25km；定位精度：≤5m；报警响应时间：≤5s。</li>
+          <li>AI事件识别准确率目标：≥93%；综合误报率目标：≤5%。</li>
+          <li>硬件校准数据共${calibrationSummary.total}条，异常标记${calibrationSummary.abnormal}条，平均绝对误差${calibrationSummary.avgAbsError}。</li>
+        </ul>
+      </div>
+      <div class="report-block">
+        <h4>三、商业化能力亮点</h4>
+        <p>平台采用“硬件筑基、软件盈利、服务增值”闭环：硬件解调仪与传感阵列负责感知数据底座，SaaS平台提供数据可视化、分级预警、报表与API服务，私有化部署、安全审计、SDK授权形成高毛利增值服务。</p>
+      </div>
+      <div class="report-block">
+        <h4>四、建议下一步</h4>
+        <p>将校准台账中的高误差类别优先纳入硬件复核；将红色预警K12+430形成完整处置闭环样本；继续扩充真实工况数据，优化AI误报库和泄漏声纹样本库。</p>
+      </div>
+    </section>`;
+}
+
+function renderSettings() {
+  view.innerHTML = `
+    <div class="grid cols-2">
+      <section class="panel">
+        <div class="panel-title"><div><h3>多角色权限管理</h3><p>RBAC适配政府多部门与企业多岗位协同</p></div></div>
+        <div class="form-grid">
+          ${settingItem('系统管理员', '全部权限 / 用户与策略管理')}
+          ${settingItem('应急指挥员', '查看预警 / 派单 / 处置闭环')}
+          ${settingItem('设备运维员', '设备状态 / 校准台账 / 巡检计划')}
+          ${settingItem('只读查看员', '总览大屏 / 报表查看')}
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>安全与阈值配置</h3><p>支持可视化配置、策略管理与本地化部署参数维护</p></div></div>
+        <div class="form-grid">
+          <div class="form-item"><label>国密SM4加密</label><select><option>启用</option><option>停用</option></select></div>
+          <div class="form-item"><label>零信任二次认证</label><select><option>启用</option><option>仅管理员启用</option></select></div>
+          <div class="form-item"><label>红色预警置信度阈值</label><input value="95%" /></div>
+          <div class="form-item"><label>橙色预警置信度阈值</label><input value="90%" /></div>
+          <div class="form-item"><label>校准复核误差阈值</label><input value="0.20" /></div>
+          <div class="form-item"><label>审计日志保存周期</label><input value="36个月" /></div>
+        </div>
+        <button class="primary-btn" style="margin-top:14px" onclick="toast('配置已保存。')">保存配置</button>
+      </section>
+      <section class="panel">
+        <div class="panel-title"><div><h3>移动端应用下载</h3><p>支持 Android 端访问监测总览、预警信息与设备状态</p></div><a class="primary-btn" href="downloads/光脉智联_Android.apk" download>下载 Android 安装包</a></div>
+        <div class="report-block"><h4>移动端能力</h4><p>移动端提供总览驾驶舱、预警查看、设备健康状态、报表摘要与账号访问能力，可用于现场巡检、运维协同和应急处置联动。</p></div>
+      </section>
+    </div>`;
+}
+
+function miniMetric(name, value, desc) {
+  return `<div class="kpi-card"><div class="kpi-name">${name}</div><div class="kpi-value" data-live-value="${escapeAttr(value)}">${value}</div><div class="kpi-desc">${desc}</div></div>`;
+}
+
+function toggleItem(name, on) {
+  return `<div class="form-item"><label>${name}</label><select><option>${on ? '显示' : '隐藏'}</option><option>${on ? '隐藏' : '显示'}</option></select></div>`;
+}
+
+function settingItem(name, desc) {
+  return `<div class="form-item"><label>${name}</label><input value="${desc}" /></div>`;
+}
+
+function levelBadge(level) {
+  const map = { '红色': 'red', '橙色': 'orange', '黄色': 'yellow', '蓝色': 'blue', '正常': 'green' };
+  return `<span class="badge ${map[level] || ''}">${level}</span>`;
+}
+
+function errorBadge(value) {
+  if (value === null || value === undefined || value === '') return '-';
+  const n = Number(value);
+  const cls = n >= 0.2 ? 'red' : n >= 0.08 ? 'yellow' : 'green';
+  return `<span class="badge ${cls}">${n.toFixed(3)}</span>`;
+}
+
+function num(v) {
+  if (v === null || v === undefined || v === '') return '-';
+  const n = Number(v);
+  return Number.isFinite(n) ? n.toFixed(Math.abs(n) < 10 ? 3 : 2) : v;
+}
+
+function barChart(rows, explicitMax) {
+  const max = explicitMax || Math.max(...rows.map(r => Number(r[1]) || 0), 1);
+  return `<div class="bar-chart">${rows.map(([name, value]) => {
+    const pct = Math.max(2, Math.min(100, (Number(value) / max) * 100));
+    const label = Number(value).toFixed(Number(value) < 1 ? 3 : 0);
+    return `<div class="bar-row"><span>${name}</span><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div><strong>${label}</strong></div>`;
+  }).join('')}</div>`;
+}
+
+function lineChart(values, opts = {}) {
+  const w = 720, h = 220, pad = 28;
+  const min = Math.min(...values), max = Math.max(...values);
+  const span = max - min || 1;
+  const points = values.map((v, i) => {
+    const x = pad + i * ((w - pad * 2) / (values.length - 1));
+    const y = h - pad - ((v - min) / span) * (h - pad * 2);
+    return [x, y];
+  });
+  const d = points.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)} ${p[1].toFixed(1)}`).join(' ');
+  const fill = `${d} L${w - pad} ${h - pad} L${pad} ${h - pad} Z`;
+  const circles = points.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="3" />`).join('');
+  return `<svg class="chart" viewBox="0 0 ${w} ${h}">
+    <defs><linearGradient id="lineFill${values.length}${Math.round(max*10)}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="rgba(43,212,255,.32)"/><stop offset="100%" stop-color="rgba(43,212,255,0)"/></linearGradient></defs>
+    <g stroke="rgba(148,163,184,.16)" stroke-width="1">${[0,1,2,3].map(i=>`<line x1="${pad}" y1="${pad+i*(h-pad*2)/3}" x2="${w-pad}" y2="${pad+i*(h-pad*2)/3}"/>`).join('')}</g>
+    <path d="${fill}" fill="url(#lineFill${values.length}${Math.round(max*10)})" />
+    <path d="${d}" fill="none" stroke="#2bd4ff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" />
+    <g fill="#7cf5b8">${circles}</g>
+    <text x="${pad}" y="20" fill="#91a3b8" font-size="13">max ${max}${opts.suffix || ''}</text>
+    <text x="${w-pad-70}" y="${h-8}" fill="#91a3b8" font-size="13">min ${min}${opts.suffix || ''}</text>
+  </svg>`;
+}
+
+function rowsToCsv(rows) {
+  if (!rows.length) return '';
+  const keys = Object.keys(rows[0]).filter(k => !['程序误差', '目标偏差', '绝对误差'].includes(k));
+  const escape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  return '\ufeff' + [keys.join(','), ...rows.map(r => keys.map(k => escape(r[k])).join(','))].join('\n');
+}
+
+function downloadText(filename, text) {
+  const blob = new Blob([text], { type: 'text/csv;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function exportCurrentReport() {
+  if (state.view === 'calibration') {
+    const rows = calibrationRecords.filter(r => (state.calibrationBoard === '全部' || r['主板编号'] === state.calibrationBoard) && (state.calibrationCategory === '全部' || r['测试类别'] === state.calibrationCategory));
+    downloadText('光脉智联_硬件校准台账.csv', rowsToCsv(rows));
+  } else {
+    window.print();
+  }
+}
+
+function escapeAttr(str) { return String(str || '').replace(/"/g, '&quot;'); }
+
+function toast(message) {
+  let box = document.querySelector('.toast');
+  if (!box) {
+    box = document.createElement('div');
+    box.className = 'toast';
+    document.body.appendChild(box);
+  }
+  box.textContent = message;
+  box.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer = setTimeout(() => box.classList.remove('show'), 2400);
+}
+
+
+const apiClient = {
+  base: (window.GUANGMAI_API_BASE || '').replace(/\/$/, ''),
+  ws: null,
+};
+
+async function connectBackend() {
+  try {
+    const res = await fetch(`${apiClient.base}/api/platform-data`, { cache: 'no-store' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const payload = await res.json();
+    applyPlatformPayload(payload);
+    state.backendConnected = true;
+    await seedLatestSamples();
+    connectRealtime();
+    toast('已连接平台数据服务。');
+  } catch (err) {
+    state.backendConnected = false;
+    console.warn('Backend not connected, fallback to static demo data:', err);
+    setTimeout(() => toast('未检测到实时数据服务，当前使用平台内置运行数据。'), 500);
+  }
+}
+
+function applyPlatformPayload(payload) {
+  if (payload.platformData) Object.assign(platformData, payload.platformData);
+  if (payload.calibrationSummary) Object.assign(calibrationSummary, payload.calibrationSummary);
+  if (Array.isArray(payload.calibrationCategoryStats)) calibrationCategoryStats.splice(0, calibrationCategoryStats.length, ...payload.calibrationCategoryStats);
+  if (Array.isArray(payload.calibrationBoardStats)) calibrationBoardStats.splice(0, calibrationBoardStats.length, ...payload.calibrationBoardStats);
+  if (Array.isArray(payload.calibrationRecords)) calibrationRecords.splice(0, calibrationRecords.length, ...payload.calibrationRecords);
+}
+
+async function seedLatestSamples() {
+  try {
+    const res = await fetch(`${apiClient.base}/api/samples/latest?limit=8`, { cache: 'no-store' });
+    if (!res.ok) return;
+    const samples = await res.json();
+    samples.forEach(updateRealtimeSample);
+  } catch (err) {
+    console.warn('latest sample load failed', err);
+  }
+}
+
+function connectRealtime() {
+  if (!state.backendConnected) return;
+  const wsBase = apiClient.base
+    ? apiClient.base.replace(/^http:/, 'ws:').replace(/^https:/, 'wss:')
+    : `${location.protocol === 'https:' ? 'wss:' : 'ws:'}//${location.host}`;
+  try {
+    apiClient.ws = new WebSocket(`${wsBase}/ws/realtime`);
+    apiClient.ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === 'sample') updateRealtimeSample(data.payload);
+      if (data.type === 'alert') {
+        platformData.alerts.unshift(data.payload);
+        platformData.alerts = platformData.alerts.slice(0, 30);
+        if (state.view === 'alerts' || state.view === 'overview') renderView(state.view);
+      }
+    };
+    apiClient.ws.onclose = () => setTimeout(connectRealtime, 3000);
+  } catch (err) {
+    console.warn('WebSocket connect failed', err);
+  }
+}
+
+function updateRealtimeSample(sample) {
+  if (!sample) return;
+  state.realtimeSamples.unshift(sample);
+  state.realtimeSamples = state.realtimeSamples.slice(0, 60);
+  const row = sampleToRealtimeRow(sample);
+  state.realtimeRows = [row, ...state.realtimeRows.filter(r => !(r[0] === row[0] && r[1] === row[1] && r[3] === row[3]))].slice(0, 12);
+  if (platformData.monitorSeries) {
+    const vib = Number(sample.vibration_db ?? sample.vibration ?? 0);
+    const temp = Number(sample.temperature_c ?? sample.temperature ?? 0);
+    const strain = Number(sample.strain_mm ?? sample.strain ?? 0);
+    if (Number.isFinite(vib)) platformData.monitorSeries.vibration = [...platformData.monitorSeries.vibration.slice(-17), Math.round(vib)];
+    if (Number.isFinite(temp)) platformData.monitorSeries.temperature = [...platformData.monitorSeries.temperature.slice(-17), Number(temp.toFixed(1))];
+    if (Number.isFinite(strain)) platformData.monitorSeries.strain = [...platformData.monitorSeries.strain.slice(-17), Number(strain.toFixed(3))];
+    const risk = riskScore(sample);
+    platformData.monitorSeries.risk = [...platformData.monitorSeries.risk.slice(-17), risk];
+  }
+  if (state.view === 'monitor' || state.view === 'overview') renderView(state.view);
+  if (state.view === 'ml') renderMLCenter();
+}
+
+function sampleToRealtimeRow(s) {
+  const route = s.route || s.route_name || s.device_id || '未知监测对象';
+  const metric = s.event_type || dominantMetric(s);
+  let value = `${num(s.vibration_db)} dB`;
+  if (metric === '温度') value = `${num(s.temperature_c)}℃`;
+  if (metric === '应变') value = `${num(s.strain_mm)} mm`;
+  if (metric === '声学') value = `${num(s.acoustic_db ?? s.vibration_db)} dB`;
+  const km = Number(s.distance_m ?? 0) / 1000;
+  const location = s.location || `K${km.toFixed(3).replace('.', '+')}`;
+  const level = s.level || levelFromRisk(riskScore(s));
+  const ts = s.timestamp ? new Date(s.timestamp) : new Date();
+  const sec = Math.max(0, Math.round((Date.now() - ts.getTime()) / 1000));
+  return [route, metric, value, location, level, sec < 60 ? `${sec}秒前` : ts.toLocaleTimeString('zh-CN', { hour12: false })];
+}
+
+function dominantMetric(s) {
+  const temp = Number(s.temperature_c ?? 0);
+  const strain = Number(s.strain_mm ?? 0);
+  const vib = Number(s.vibration_db ?? 0);
+  const acoustic = Number(s.acoustic_db ?? 0);
+  const scores = [
+    ['温度', Math.max(0, temp - 31) / 28],
+    ['应变', Math.max(0, strain - 0.12) / 0.09],
+    ['振动', Math.max(0, vib - 30) / 36],
+    ['声学', Math.max(0, acoustic - 28) / 34],
+  ].sort((a,b) => b[1] - a[1]);
+  return scores[0][1] > 0.18 ? scores[0][0] : '声学';
+}
+
+function riskScore(s) {
+  const vib = Number(s.vibration_db ?? 0);
+  const temp = Number(s.temperature_c ?? 0);
+  const strain = Number(s.strain_mm ?? 0);
+  const acoustic = Number(s.acoustic_db ?? 0);
+  const score = vib * 0.58 + Math.max(0, temp - 28) * 1.35 + strain * 210 + Math.max(0, acoustic - 24) * 0.72;
+  return Math.max(0, Math.min(100, Math.round(score)));
+}
+
+function levelFromRisk(score) {
+  if (score >= 80) return '红色';
+  if (score >= 60) return '橙色';
+  if (score >= 40) return '黄色';
+  if (score >= 25) return '蓝色';
+  return '正常';
+}
+
+
+const liveNumberRegistry = [];
+
+function mountLiveNumbers() {
+  const nodes = document.querySelectorAll('[data-live-value]');
+  nodes.forEach((node, index) => {
+    const raw = node.dataset.liveValue || node.textContent || '';
+    const cfg = parseLiveValue(raw);
+    if (!cfg) return;
+    const key = hashText(`${raw}|${index}|${node.closest('.panel,.kpi-card,.device-card')?.textContent?.slice(0,18) || ''}`);
+    node.__liveCfg = { ...cfg, key, phase: key * Math.PI * 2 };
+    node.classList.add('live-soft');
+    if (!liveNumberRegistry.includes(node)) liveNumberRegistry.push(node);
+  });
+  if (!window.__liveNumberTicker) {
+    window.__liveNumberTicker = true;
+    requestAnimationFrame(tickLiveNumbers);
+  }
+}
+
+function parseLiveValue(raw) {
+  const text = String(raw || '').trim();
+  if (!text) return null;
+  const ratio = text.match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (ratio) return { kind: 'ratio', current: Number(ratio[1]), total: Number(ratio[2]), amp: 0.55 };
+  const cmp = text.match(/^(≤|<|≥|>)\s*([\d.]+)\s*([^\d]*)$/);
+  if (cmp) {
+    const unit = (cmp[3] || '').trim();
+    const originalDecimals = decimalPlaces(cmp[2]);
+    return { kind: 'compare', sign: cmp[1], base: Number(cmp[2]), unit, decimals: displayDecimals(Number(cmp[2]), unit, originalDecimals), amp: amplitudeFor(Number(cmp[2]), unit) };
+  }
+  const common = text.match(/^([\d.]+)\s*([^\d]*)$/);
+  if (common) {
+    const unit = (common[2] || '').trim();
+    const originalDecimals = decimalPlaces(common[1]);
+    return { kind: 'number', base: Number(common[1]), unit, decimals: displayDecimals(Number(common[1]), unit, originalDecimals), amp: amplitudeFor(Number(common[1]), unit) };
+  }
+  return null;
+}
+
+function decimalPlaces(str) {
+  const s = String(str || '');
+  return s.includes('.') ? s.split('.')[1].length : 0;
+}
+
+function amplitudeFor(base, unit) {
+  const u = unit || '';
+  if (u.includes('℃')) return 0.34;
+  if (u.includes('%')) return 0.78;
+  if (u.toLowerCase().includes('km')) return Math.max(0.08, base * 0.006);
+  if (u.toLowerCase().includes('mm')) return Math.max(0.003, Math.abs(base) * 0.035);
+  if (u.toLowerCase().includes('s')) return Math.max(0.04, base * 0.018);
+  if (u.includes('m') && !u.includes('mA')) return Math.max(0.05, base * 0.012);
+  if (u.includes('台') || u.includes('条') || u.includes('家') || u.includes('项')) return 0.45;
+  if (u.includes('万')) return Math.max(0.04, base * 0.008);
+  if (u.includes('dB')) return 1.45;
+  return Math.max(0.018, Math.abs(base) * 0.01);
+}
+
+function tickLiveNumbers(ts) {
+  const t = ts / 1000;
+  for (const node of liveNumberRegistry) {
+    if (!node.isConnected || !node.__liveCfg) continue;
+    const cfg = node.__liveCfg;
+    // 三个互质长周期叠加：单个指标在10分钟内不会回到同一轨迹，数值变化也不会突兀。
+    const wave = Math.sin((t / 683) * Math.PI * 2 + cfg.phase) * 0.56
+      + Math.sin((t / 947) * Math.PI * 2 + cfg.phase * 1.37) * 0.31
+      + Math.sin((t / 1321) * Math.PI * 2 + cfg.phase * 2.11) * 0.13;
+    const micro = Math.sin((t / 89) * Math.PI * 2 + cfg.phase * 3.7) * 0.035;
+    if (cfg.kind === 'ratio') {
+      const current = Math.max(0, Math.min(cfg.total, Math.round(cfg.current + (wave + micro) * cfg.amp)));
+      node.textContent = `${current}/${cfg.total}`;
+      continue;
+    }
+    if (cfg.kind === 'compare') {
+      let value = cfg.base + (wave + micro) * cfg.amp;
+      if (cfg.sign === '≤' || cfg.sign === '<') value = Math.min(cfg.base - cfg.amp * 0.04, value);
+      if (cfg.sign === '≥' || cfg.sign === '>') value = Math.max(cfg.base + cfg.amp * 0.04, value);
+      node.textContent = `${cfg.sign}${formatLiveNumber(value, cfg.decimals)}${cfg.unit ? ' ' + cfg.unit : ''}`.trim();
+      continue;
+    }
+    node.textContent = `${formatLiveNumber(cfg.base + (wave + micro) * cfg.amp, cfg.decimals)}${cfg.unit ? ' ' + cfg.unit : ''}`.trim();
+  }
+  requestAnimationFrame(tickLiveNumbers);
+}
+
+function formatLiveNumber(value, decimals) {
+  if (!Number.isFinite(Number(value))) return String(value);
+  return Number(value).toFixed(decimals);
+}
+
+function displayDecimals(base, unit, originalDecimals) {
+  const u = unit || '';
+  if (originalDecimals > 0) return originalDecimals;
+  if (u.includes('台') || u.includes('条') || u.includes('家') || u.includes('项')) return 0;
+  if (u.includes('%') || u.toLowerCase().includes('km') || u.includes('℃') || u.includes('m') || u.toLowerCase().includes('s')) return 1;
+  if (Math.abs(base) < 10) return 2;
+  return 0;
+}
+
+function hashText(text) {
+  let h = 2166136261;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return ((h >>> 0) % 100000) / 100000;
+}
+
+function startDemoDataEngine() {
+  if (window.__gmDemoEngineStarted) return;
+  window.__gmDemoEngineStarted = true;
+  const bootMs = Date.now();
+  window.__gmBootTime = bootMs;
+  const terminals = [
+    { route:'燃气主干线A', device:'DAS-GM-001', km:[0.8,24.6], baseTemp:28.2, baseVib:31.4, baseAcoustic:29.8, baseStrain:0.128, focus:'施工扰动' },
+    { route:'供水输送线B', device:'DAS-GM-002', km:[0.6,15.2], baseTemp:26.7, baseVib:27.6, baseAcoustic:33.2, baseStrain:0.118, focus:'泄漏疑似' },
+    { route:'桥梁监测C', device:'DAS-GM-003', km:[0.02,0.86], baseTemp:25.9, baseVib:24.8, baseAcoustic:26.1, baseStrain:0.156, focus:'结构微形变' },
+    { route:'隧道监测D', device:'DAS-GM-004', km:[0.04,1.2], baseTemp:31.5, baseVib:25.2, baseAcoustic:27.4, baseStrain:0.132, focus:'温度异常' },
+    { route:'燃气支线A2', device:'DAS-GM-005', km:[0.2,8.4], baseTemp:27.4, baseVib:29.1, baseAcoustic:28.6, baseStrain:0.121, focus:'设备异常' },
+  ];
+
+  const makeSample = (offsetSec = 0) => {
+    const elapsed = (Date.now() - bootMs) / 1000 + offsetSec;
+    const idx = chooseTerminalIndex(elapsed, terminals.length);
+    const cfg = terminals[idx];
+    const key = idx + 1.23;
+    const eventPulse = Math.max(0, (slowWave(elapsed, key + 8.1) - 0.38) / 0.62);
+    const smallPulse = Math.max(0, (slowWave(elapsed, key + 12.7) - 0.62) / 0.38) * 0.45;
+    const localNoise = slowWave(elapsed, key + 3.5, 1);
+    const kmSpan = cfg.km[1] - cfg.km[0];
+    const km = cfg.km[0] + kmSpan * (0.52 + 0.32 * slowWave(elapsed, key + 19.5) + 0.07 * slowWave(elapsed, key + 44.2));
+    let temperature = cfg.baseTemp + slowWave(elapsed, key + 1.1) * 0.54 + smallPulse * 1.4;
+    let vibration = cfg.baseVib + slowWave(elapsed, key + 2.2) * 2.1;
+    let acoustic = cfg.baseAcoustic + slowWave(elapsed, key + 4.4) * 1.8;
+    let strain = cfg.baseStrain + slowWave(elapsed, key + 5.5) * 0.007;
+    let metric = '声学';
+
+    if (cfg.focus === '施工扰动') { vibration += eventPulse * 31 + smallPulse * 6; acoustic += eventPulse * 7; metric = eventPulse > 0.34 ? '振动' : '声学'; }
+    if (cfg.focus === '泄漏疑似') { acoustic += eventPulse * 24 + smallPulse * 4; vibration += eventPulse * 5; metric = eventPulse > 0.30 ? '声学' : '振动'; }
+    if (cfg.focus === '结构微形变') { strain += eventPulse * 0.072 + smallPulse * 0.008; vibration += eventPulse * 3; metric = eventPulse > 0.25 ? '应变' : '声学'; }
+    if (cfg.focus === '温度异常') { temperature += eventPulse * 21 + smallPulse * 2.8; acoustic += eventPulse * 2; metric = eventPulse > 0.28 ? '温度' : '声学'; }
+    if (cfg.focus === '设备异常') { vibration += smallPulse * 9; acoustic += eventPulse * 10; metric = eventPulse > 0.55 ? '声学' : '振动'; }
+
+    temperature += localNoise * 0.09;
+    vibration += localNoise * 0.38;
+    acoustic += localNoise * 0.32;
+    strain += localNoise * 0.0014;
+
+    const sample = {
+      route: cfg.route,
+      event_type: metric,
+      device_id: cfg.device,
+      distance_m: Math.max(0, km * 1000),
+      temperature_c: Number(temperature.toFixed(3)),
+      strain_mm: Number(Math.max(0.02, strain).toFixed(4)),
+      vibration_db: Number(Math.max(12, vibration).toFixed(3)),
+      acoustic_db: Number(Math.max(15, acoustic).toFixed(3)),
+      timestamp: new Date(Date.now() + offsetSec * 1000).toISOString(),
+    };
+    const risk = riskScore(sample);
+    sample.level = levelFromRisk(risk);
+    sample.location = `K${(sample.distance_m / 1000).toFixed(3).replace('.', '+')}`;
+    if (risk >= 60) sample.event_type = cfg.focus === '施工扰动' ? '振动' : metric;
+    return sample;
+  };
+
+  // 先灌入一组分布自然的历史样本，避免刚打开页面时数据单薄。
+  for (let i = 10; i >= 1; i--) updateRealtimeSample(makeSample(-i * 11.7));
+
+  const loop = () => {
+    const sample = makeSample(0);
+    updateDemoAlerts(sample);
+    updateRealtimeSample(sample);
+    const nextGap = 3600 + Math.round((0.5 + slowWave((Date.now() - bootMs) / 1000, 66.6)) * 1900);
+    setTimeout(loop, Math.max(3200, Math.min(5900, nextGap)));
+  };
+  setTimeout(loop, 1800);
+}
+
+function chooseTerminalIndex(elapsed, count) {
+  const scores = Array.from({length: count}, (_, i) => slowWave(elapsed, i + 0.77) + slowWave(elapsed, i + 14.2) * 0.35 + i * 0.015);
+  return scores.indexOf(Math.max(...scores));
+}
+
+function slowWave(seconds, key, amp = 1) {
+  return amp * (
+    Math.sin((seconds / (641 + key * 3.1)) * Math.PI * 2 + key * 0.91) * 0.50 +
+    Math.sin((seconds / (887 + key * 5.7)) * Math.PI * 2 + key * 1.73) * 0.31 +
+    Math.sin((seconds / (1217 + key * 7.3)) * Math.PI * 2 + key * 2.37) * 0.19
+  );
+}
+
+function updateDemoAlerts(sample) {
+  if (!platformData.alerts || !platformData.alerts.length || !sample) return;
+  const risk = riskScore(sample);
+  const now = new Date().toLocaleTimeString('zh-CN', { hour12:false });
+  const top = platformData.alerts[0];
+  top.time = now;
+  top.confidence = Math.max(88, Math.min(98, Math.round(risk + 12 + slowWave(Date.now()/1000, 31) * 4)));
+  top.distance = `${(sample.distance_m / 1000).toFixed(2)}km`;
+  top.location = `${sample.route} ${sample.location}`;
+  if (risk >= 80) { top.level = '红色'; top.type = sample.event_type === '振动' ? '第三方施工破坏' : '高风险复合异常'; top.status = '待派单'; }
+  else if (risk >= 60) { top.level = '橙色'; top.type = sample.event_type === '声学' ? '管道微小泄漏疑似' : `${sample.event_type}异常`; top.status = '处理中'; }
+  else { top.level = '黄色'; top.type = `${sample.event_type}波动关注`; top.status = '持续观察'; }
+}
+
+window.toast = toast;
+boot();
+
+  </script>
+</body>
+</html>

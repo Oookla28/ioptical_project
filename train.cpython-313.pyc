@@ -1,0 +1,20 @@
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any, Dict
+import yaml
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CONFIG = PROJECT_ROOT / "configs" / "model_config.yaml"
+
+
+def load_config(path: str | Path = DEFAULT_CONFIG) -> Dict[str, Any]:
+    """Load YAML configuration."""
+    path = Path(path)
+    with path.open("r", encoding="utf-8") as f:
+        return yaml.safe_load(f)
+
+
+def ensure_dirs() -> None:
+    for rel in ["data/raw", "data/processed", "data/demo_payloads", "models", "reports", "edge_cache"]:
+        (PROJECT_ROOT / rel).mkdir(parents=True, exist_ok=True)
